@@ -119,6 +119,55 @@ section.block { padding-top: var(--s-900); }
 .files a.dl { font-weight: 600; white-space: nowrap; }
 .skel { display: inline-block; width: 128px; height: 16px; border-radius: 4px; background: rgba(0,0,0,.08); }
 
+/* meetings */
+.band.meet { margin-top: var(--s-900); }
+.meet-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-100) var(--s-200); }
+.soon { font-size: 14px; line-height: 20px; font-weight: 600; background: var(--signal); padding: var(--s-25) var(--s-75); border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.meet-lede { max-width: var(--measure); color: var(--text-2); margin-top: var(--s-200); }
+.meet-pick { display: flex; flex-wrap: wrap; gap: var(--s-75); margin: var(--s-400) 0 var(--s-200); padding: 0; border: 0; }
+.meet-pick legend { width: 100%; margin-bottom: var(--s-75); padding: 0; }
+.meet-pick label { display: inline-flex; align-items: baseline; gap: var(--s-75); padding: var(--s-75) var(--s-200); border-radius: 8px; cursor: pointer; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 300ms var(--ease); }
+.meet-pick label span { font-size: 18px; line-height: 28px; font-weight: 600; }
+.meet-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.meet-pick label:has(input:checked) { background: var(--signal); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.meet-pick label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.meet-demo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-300); align-items: stretch; }
+.call { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 12px; display: flex; flex-direction: column; min-height: 432px; }
+.call-top { display: flex; align-items: center; gap: var(--s-200); padding: var(--s-200) var(--s-300); border-bottom: 1px solid var(--rule); }
+.rec { display: inline-flex; align-items: center; gap: var(--s-75); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rec i { width: 10px; height: 10px; border-radius: 50%; background: #C8C8C8; }
+.rec.on i { background: #D93025; animation: pulse 1.4s steps(2, jump-none) infinite; }
+.rec.paused i { background: var(--muted); animation: none; }
+@keyframes pulse { 50% { opacity: .35; } }
+.call-top .ttl { margin-right: auto; color: var(--muted); }
+.meters { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s-75) var(--s-200); align-items: center; padding: var(--s-200) var(--s-300); border-bottom: 1px solid var(--rule); }
+.meters b { font-size: 14px; line-height: 20px; }
+.meter { height: 8px; border-radius: 4px; background: rgba(0,0,0,.08); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left; transform: scaleX(.02); transition: transform 90ms linear; }
+.meter.them i { background: var(--signal); box-shadow: inset 0 0 0 1px var(--ink); }
+.lines { flex: 1; padding: var(--s-200) var(--s-300); display: flex; flex-direction: column; gap: var(--s-200); overflow: auto; max-height: 320px; }
+.lines .empty { color: var(--muted); margin: auto 0; }
+.ln { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s-200); }
+.ln .who { font-size: 14px; line-height: 20px; font-weight: 700; padding-top: var(--s-50); }
+.ln .who small { display: block; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ln .say { font-size: 20px; line-height: 32px; }
+.ln .gloss { display: block; font-size: 14px; line-height: 20px; color: var(--muted); }
+.ln.them .who { color: #6B5300; }
+.files-box { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 12px; display: flex; flex-direction: column; min-height: 432px; overflow: hidden; }
+.files-tabs { display: flex; gap: var(--s-50); padding: var(--s-100) var(--s-200) 0; border-bottom: 1px solid var(--rule); }
+.files-tabs button { font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; background: none; border: 0; padding: var(--s-75) var(--s-100); border-radius: 6px 6px 0 0; color: var(--muted); cursor: pointer; }
+.files-tabs button[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--signal); }
+.files-path { padding: var(--s-100) var(--s-200); font-size: 14px; line-height: 20px; color: var(--muted); border-bottom: 1px solid var(--rule); }
+.files-box pre { margin: 0; padding: var(--s-200); flex: 1; overflow: auto; max-height: 340px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+.files-box pre .fm { color: var(--muted); }
+.files-box .wait { margin: auto; padding: var(--s-300); color: var(--muted); text-align: center; max-width: 280px; }
+.meet-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-200) var(--s-300); margin-bottom: var(--s-300); }
+[hidden] { display: none !important; }
+.btn.ghost { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.btn.ghost:hover { background: rgba(0,0,0,.05); }
+.meet-keys p { margin: 0; max-width: 420px; }
+.meet-gets { margin-top: var(--s-700); }
+
 /* faq */
 .faq { margin-top: var(--s-400); max-width: 880px; }
 .faq details { border-top: 1px solid var(--rule); }
@@ -141,7 +190,8 @@ section.block { padding-top: var(--s-900); }
   .board.big .scripts { font-size: 60px; line-height: 88px; }
   .board.big .roman { font-size: 72px; line-height: 72px; }
   .board.big .height { position: static; margin-top: var(--s-100); text-align: left; }
-  .intro, .split, .last { grid-template-columns: minmax(0, 1fr); }
+  .intro, .split, .last, .meet-demo { grid-template-columns: minmax(0, 1fr); }
+  .call, .files-box { min-height: 0; }
   .steps { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
@@ -180,6 +230,7 @@ section.block { padding-top: var(--s-900); }
     <a class="mark" href="#top" aria-label="Kaapi home"><i aria-hidden="true"></i>Kaapi</a>
     <div class="links">
       <a href="#how">How it works</a>
+      <a href="#meetings">Meetings</a>
       <a href="#languages">Languages</a>
       <a href="#faq">Questions</a>
     </div>
@@ -203,7 +254,7 @@ section.block { padding-top: var(--s-900); }
     <div class="intro">
       <div>
         <h1 class="heading-1">Speak in your language.<br>Kaapi types it for you.</h1>
-        <p class="lede body-7">Hold a shortcut, say what you want to write, and it appears where your cursor is, in Kannada, Telugu, Tamil, Malayalam, Hindi and eight more languages. Everything runs on your own computer.</p>
+        <p class="lede body-7">Hold a shortcut, say what you want to write, and it appears where your cursor is, in Kannada, Telugu, Tamil, Malayalam, Hindi and eight more languages. Everything runs on your own computer, and next it writes down your meetings too.</p>
       </div>
       <div class="get">
         <a class="btn lg" href="#download" data-primary data-primary-main>
@@ -276,6 +327,70 @@ section.block { padding-top: var(--s-900); }
     </dl>
   </section>
 
+  <div class="band meet" id="meetings">
+    <section class="wrap" aria-labelledby="meet-h">
+      <div class="meet-head">
+        <h2 class="heading-3" id="meet-h">Meetings, written down in the language you spoke</h2>
+        <span class="soon">Coming in version 0.2</span>
+      </div>
+      <p class="meet-lede body-8">Kaapi records your call from your own computer: your microphone as <b>You</b>, everyone else as <b>Them</b>. No bot joins and nobody has to let anyone in. The transcript appears while people talk, and the meeting is saved as files you keep.</p>
+
+      <fieldset class="meet-pick">
+        <legend class="caption-2 muted">Sample meeting language</legend>
+        <label><input type="radio" name="mlang" value="kn" checked><span lang="kn">ಕನ್ನಡ</span><small class="caption-2 muted">Kannada</small></label>
+        <label><input type="radio" name="mlang" value="te"><span lang="te">తెలుగు</span><small class="caption-2 muted">Telugu</small></label>
+        <label><input type="radio" name="mlang" value="ta"><span lang="ta">தமிழ்</span><small class="caption-2 muted">Tamil</small></label>
+        <label><input type="radio" name="mlang" value="ml"><span lang="ml">മലയാളം</span><small class="caption-2 muted">Malayalam</small></label>
+        <label><input type="radio" name="mlang" value="hi"><span lang="hi">हिन्दी</span><small class="caption-2 muted">Hindi</small></label>
+      </fieldset>
+
+      <div class="meet-keys">
+        <button class="btn" id="mPlay" type="button">Play sample meeting</button>
+        <button class="btn ghost" id="mPause" type="button" hidden>Pause</button>
+        <p class="caption-2 muted">This page plays a written example. The app transcribes your real call, on your computer.</p>
+      </div>
+
+      <div class="meet-demo">
+        <div class="call" aria-label="Sample meeting recording">
+          <div class="call-top">
+            <span class="rec" id="mRec"><i aria-hidden="true"></i><span id="mClock">00:00</span></span>
+            <span class="ttl caption-2">Weekly standup</span>
+            <span class="caption-2 muted" id="mState">Ready</span>
+          </div>
+          <div class="meters" aria-hidden="true">
+            <b>You</b><div class="meter"><i id="mYou"></i></div>
+            <b>Them</b><div class="meter them"><i id="mThem"></i></div>
+          </div>
+          <div class="lines" id="mLines" aria-live="polite"><p class="empty">Press <b>Play sample meeting</b> to hear a short standup turn into a transcript.</p></div>
+        </div>
+        <div class="files-box">
+          <div class="files-tabs" role="tablist">
+            <button role="tab" aria-selected="true" data-file="md">meeting.md</button>
+            <button role="tab" aria-selected="false" data-file="srt">meeting.srt</button>
+          </div>
+          <div class="files-path" id="mPath">Documents / Kaapi Meetings</div>
+          <div class="wait" id="mWait">When the meeting ends, Kaapi saves it here as Markdown and subtitles.</div>
+          <pre id="mFile" hidden></pre>
+        </div>
+      </div>
+      <dl class="gets meet-gets">
+        <dt>No bot in the call</dt>
+        <dd class="body-8">Kaapi listens through your computer's own sound, so it works with Zoom, Google Meet, Microsoft Teams, Slack huddles, and conversations in the room.</dd>
+        <dt>You and Them, kept apart</dt>
+        <dd class="body-8">Your microphone and the call audio are recorded side by side, so the transcript shows who said what.</dd>
+        <dt>Live, in your language</dt>
+        <dd class="body-8">Lines appear a moment after each person finishes, in Kannada, Telugu, Tamil, Malayalam, Hindi and eight more languages.</dd>
+        <dt>Files you own</dt>
+        <dd class="body-8">Each meeting is a folder with a Markdown transcript and subtitle files. Paste it into your notes, share it, or open it in any editor.</dd>
+        <dt>Nothing leaves your computer</dt>
+        <dd class="body-8">No account, no upload, and no audio is kept. Choose whether meetings delete themselves after a day, a week, a month, or never.</dd>
+        <dt>Pause and mute</dt>
+        <dd class="body-8">Pause for a private moment, or mute your microphone while the call is still recorded.</dd>
+      </dl>
+      <p class="caption-2 muted" style="margin-top: var(--s-300)">After that: notes summarised on your computer, action items, templates and search. See the <a href="{{GH}}/blob/main/docs/project/roadmap.md">roadmap</a>.</p>
+    </section>
+  </div>
+
   <section class="wrap tagline" aria-label="In short">
     <p class="heading-2" id="tagline">Talk the way you talk at home. Kaapi writes it down in your own script, on your own computer.</p>
   </section>
@@ -303,8 +418,8 @@ section.block { padding-top: var(--s-900); }
   <section class="wrap block" id="download" aria-labelledby="dl-h">
     <h2 class="heading-3" id="dl-h">Download</h2>
     <ul class="files" id="files">
-      <li data-kind="mac-arm"><div><strong>Mac with Apple chip</strong><small>M1 or newer, macOS 12 or later</small></div><span class="skel" aria-hidden="true"></span></li>
-      <li data-kind="mac-x64"><div><strong>Mac with Intel processor</strong><small>macOS 12 or later</small></div><span class="skel" aria-hidden="true"></span></li>
+      <li data-kind="mac-arm"><div><strong>Mac with Apple chip</strong><small>M1 or newer, macOS 13 or later</small></div><span class="skel" aria-hidden="true"></span></li>
+      <li data-kind="mac-x64"><div><strong>Mac with Intel processor</strong><small>macOS 13 or later</small></div><span class="skel" aria-hidden="true"></span></li>
       <li data-kind="win-exe"><div><strong>Windows</strong><small>Windows 10 or 11, 64 bit installer</small></div><span class="skel" aria-hidden="true"></span></li>
       <li data-kind="win-msi"><div><strong>Windows MSI package</strong><small>For computers managed by an IT team</small></div><span class="skel" aria-hidden="true"></span></li>
       <li data-kind="lin-app"><div><strong>Linux AppImage</strong><small>Runs on most distributions</small></div><span class="skel" aria-hidden="true"></span></li>
@@ -327,6 +442,10 @@ section.block { padding-top: var(--s-900); }
         <div class="a"><p>Not well yet. Each recording is recognised in the one language you picked. Mixed sentences are on the list of things to improve.</p></div></details>
       <details><summary>Which apps can it type into?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
         <div class="a"><p>Any app with a text cursor: browsers, email, chat, documents, notes and code editors. Kaapi copies the text, presses paste for you, then restores what was on your clipboard before.</p></div></details>
+      <details><summary>Does Kaapi join my video call?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
+        <div class="a"><p>No. Meetings record from your own computer: your microphone and the sound your computer plays. Nothing appears in the call. On a Mac, macOS asks for the Screen Recording permission because that is how it lets apps hear system sound; Kaapi never captures your screen.</p></div></details>
+      <details><summary>Should I tell people I'm recording?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
+        <div class="a"><p>Yes. Ask before you record, and say what the transcript is for. Rules about recording conversations differ between countries and workplaces.</p></div></details>
       <details><summary>Mac: it says Kaapi can't be opened<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
         <div class="a"><p>Until Kaapi is notarized by Apple, macOS shows this the first time.</p><ol><li>Drag Kaapi into Applications.</li><li>Hold Control and click Kaapi, then choose Open.</li><li>Choose Open again. You only do this once.</li></ol></div></details>
       <details><summary>Mac: why does it ask for Microphone and Accessibility?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
@@ -436,6 +555,150 @@ chord.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter"
 chord.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); release(); } });
 document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.code === "Space" && !e.repeat) { e.preventDefault(); start(); } });
 document.addEventListener("keyup", e => { if (state === "listening" && document.activeElement !== chord && (e.code === "Space" || e.key === "Control" || e.key === "Shift")) release(); });
+
+/* ---------- meetings demo: a short standup, You and Them, typed as it would be transcribed ---------- */
+const MEET = {
+  kn: [["you", "ಎಲ್ಲರಿಗೂ ನಮಸ್ಕಾರ. ಇವತ್ತಿನ ಕೆಲಸದ ಬಗ್ಗೆ ಮಾತಾಡೋಣ."],
+       ["them", "ನಿನ್ನೆ ಡಿಸೈನ್ ಮುಗಿಸಿದೆ. ಇವತ್ತು ಟೆಸ್ಟಿಂಗ್ ಶುರು ಮಾಡ್ತೀನಿ."],
+       ["you", "ಸರಿ. ಶುಕ್ರವಾರದೊಳಗೆ ಮುಗಿಸಬಹುದಾ?"],
+       ["them", "ಹೌದು, ಶುಕ್ರವಾರ ಸಂಜೆ ಒಳಗೆ ಮುಗಿಸ್ತೀನಿ."]],
+  te: [["you", "అందరికీ నమస్కారం. ఈరోజు పని గురించి మాట్లాడుకుందాం."],
+       ["them", "నిన్న డిజైన్ పూర్తి చేశాను. ఈరోజు టెస్టింగ్ మొదలుపెడతాను."],
+       ["you", "సరే. శుక్రవారం లోపు పూర్తి చేయగలవా?"],
+       ["them", "అవును, శుక్రవారం సాయంత్రం లోపు పూర్తి చేస్తాను."]],
+  ta: [["you", "எல்லாருக்கும் வணக்கம். இன்னைக்கு வேலை பத்தி பேசலாம்."],
+       ["them", "நேத்து டிசைன் முடிச்சுட்டேன். இன்னைக்கு டெஸ்டிங் ஆரம்பிக்கிறேன்."],
+       ["you", "சரி. வெள்ளிக்கிழமைக்குள்ள முடிக்க முடியுமா?"],
+       ["them", "ஆமா, வெள்ளிக்கிழமை சாயங்காலத்துக்குள்ள முடிச்சுடுவேன்."]],
+  ml: [["you", "എല്ലാവർക്കും നമസ്കാരം. ഇന്നത്തെ ജോലിയെക്കുറിച്ച് സംസാരിക്കാം."],
+       ["them", "ഇന്നലെ ഡിസൈൻ തീർത്തു. ഇന്ന് ടെസ്റ്റിംഗ് തുടങ്ങും."],
+       ["you", "ശരി. വെള്ളിയാഴ്ചയ്ക്കുള്ളിൽ തീർക്കാൻ പറ്റുമോ?"],
+       ["them", "അതെ, വെള്ളിയാഴ്ച വൈകുന്നേരത്തിനുള്ളിൽ തീർക്കാം."]],
+  hi: [["you", "सबको नमस्ते। आज के काम के बारे में बात करते हैं।"],
+       ["them", "कल डिज़ाइन पूरा कर लिया। आज टेस्टिंग शुरू करूँगा।"],
+       ["you", "ठीक है। क्या शुक्रवार तक पूरा हो जाएगा?"],
+       ["them", "हाँ, शुक्रवार शाम तक पूरा कर दूँगा।"]],
+};
+const MEET_EN = ["Hello everyone. Let's talk about today's work.", "I finished the design yesterday. Today I'll start testing.", "Okay. Can it be done by Friday?", "Yes, I'll finish it by Friday evening."];
+const MEET_NAME = { kn: "Kannada (ಕನ್ನಡ)", te: "Telugu (తెలుగు)", ta: "Tamil (தமிழ்)", ml: "Malayalam (മലയാളം)", hi: "Hindi (हिन्दी)" };
+const mm = {
+  lines: $("mLines"), you: $("mYou"), them: $("mThem"), clock: $("mClock"), rec: $("mRec"), st: $("mState"),
+  play: $("mPlay"), pause: $("mPause"), file: $("mFile"), wait: $("mWait"), path: $("mPath"),
+};
+let demo = null, fileTab = "md";
+const mlang = () => document.querySelector('input[name="mlang"]:checked').value;
+const mclock = ms => { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+const srtTime = ms => { const p = (n, w = 2) => String(n).padStart(w, "0"); return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`; };
+const label = t => t === "you" ? "You" : "Them";
+
+function plan(l) {
+  // speak for a while, then the line is typed out; next speaker starts after a short pause
+  let t = 1000;
+  return MEET[l].map(([track, text], i) => {
+    const parts = graphemes(text);
+    const speak = 1200 + parts.length * 28, ev = { track, text, en: MEET_EN[i], parts, start: t, end: t + speak, typed: t + speak + parts.length * 32 };
+    t = ev.typed + 700;
+    return ev;
+  });
+}
+
+function renderFiles() {
+  if (!demo || !demo.done) { mm.file.hidden = true; mm.wait.hidden = false; return; }
+  const l = demo.lang, evs = demo.events;
+  let out;
+  if (fileTab === "md") {
+    const fm = `---\ntype: Meeting\ntitle: "Weekly standup"\ndescription: "Meeting transcribed in ${MEET_NAME[l]} by Kaapi."\ntags: ["meeting", "${l}"]\nx-kaapi-language: ${l}\n---`;
+    const body = "\n\n# Weekly standup\n\n# Transcript\n\n" + evs.map(e => `**${label(e.track)}** · ${mclock(e.start)}\n${e.text}`).join("\n\n");
+    mm.file.innerHTML = '<span class="fm"></span>';
+    mm.file.firstChild.textContent = fm;
+    mm.file.append(body);
+  } else {
+    out = evs.map((e, i) => `${i + 1}\n${srtTime(e.start)} --> ${srtTime(e.end)}\n${label(e.track)}: ${e.text}`).join("\n\n");
+    mm.file.textContent = out;
+  }
+  mm.file.hidden = false; mm.wait.hidden = true;
+}
+
+function mReset() {
+  if (demo && demo.timer) clearInterval(demo.timer);
+  demo = null;
+  mm.lines.innerHTML = '<p class="empty">Press <b>Play sample meeting</b> to hear a short standup turn into a transcript.</p>';
+  mm.clock.textContent = "00:00"; mm.rec.className = "rec"; mm.st.textContent = "Ready";
+  mm.you.style.transform = mm.them.style.transform = "scaleX(.02)";
+  mm.play.textContent = "Play sample meeting"; mm.pause.hidden = true;
+  mm.path.textContent = "Documents / Kaapi Meetings";
+  renderFiles();
+}
+
+function mFinish() {
+  clearInterval(demo.timer); demo.timer = null; demo.done = true;
+  mm.rec.className = "rec"; mm.st.textContent = "Saved";
+  mm.you.style.transform = mm.them.style.transform = "scaleX(.02)";
+  mm.play.textContent = "Play again"; mm.pause.hidden = true;
+  mm.path.textContent = "Documents / Kaapi Meetings / 2026-12-29 1030 Weekly standup";
+  renderFiles();
+}
+
+function mStep() {
+  if (demo.paused) return;
+  demo.t += 50;
+  const t = demo.t;
+  mm.clock.textContent = mclock(t);
+  let speaking = null;
+  for (const e of demo.events) {
+    if (t >= e.start && t < e.end) speaking = e.track;
+    if (t >= e.end && !e.el) {
+      e.el = document.createElement("div"); e.el.className = "ln " + e.track;
+      e.el.innerHTML = '<div class="who"></div><div><span class="say"></span><span class="gloss"></span></div>';
+      e.el.querySelector(".who").append(label(e.track));
+      const sm = document.createElement("small"); sm.textContent = mclock(e.start); e.el.querySelector(".who").append(sm);
+      e.el.querySelector(".say").lang = demo.lang;
+      if (!mm.lines.querySelector(".ln")) mm.lines.innerHTML = "";
+      mm.lines.append(e.el);
+    }
+    if (e.el && !e.full) {
+      const n = Math.min(e.parts.length, Math.floor((t - e.end) / 32) + 1);
+      e.el.querySelector(".say").textContent = e.parts.slice(0, n).join("");
+      if (n >= e.parts.length) { e.full = true; e.el.querySelector(".gloss").textContent = e.en; }
+      mm.lines.scrollTop = mm.lines.scrollHeight;
+    }
+  }
+  const lvl = who => speaking === who ? (0.25 + Math.random() * 0.75) : (0.02 + Math.random() * 0.04);
+  mm.you.style.transform = `scaleX(${lvl("you").toFixed(2)})`;
+  mm.them.style.transform = `scaleX(${lvl("them").toFixed(2)})`;
+  mm.st.textContent = speaking ? (speaking === "you" ? "You are speaking" : "Them speaking") : "Listening";
+  if (demo.events.every(e => e.full)) mFinish();
+}
+
+function mPlay() {
+  mReset();
+  const l = mlang();
+  demo = { lang: l, events: plan(l), t: 0, paused: false, done: false, timer: null };
+  mm.lines.innerHTML = '<p class="empty">Listening… the first line appears when the speaker pauses.</p>';
+  mm.rec.className = "rec on"; mm.st.textContent = "Listening";
+  mm.play.textContent = "Restart"; mm.pause.hidden = false; mm.pause.textContent = "Pause";
+  if (reduce) {
+    demo.t = demo.events[demo.events.length - 1].typed + 50;
+    mStep(); return;
+  }
+  demo.timer = setInterval(mStep, 50);
+}
+
+mm.play.addEventListener("click", mPlay);
+mm.pause.addEventListener("click", () => {
+  if (!demo || demo.done) return;
+  demo.paused = !demo.paused;
+  mm.pause.textContent = demo.paused ? "Resume" : "Pause";
+  mm.rec.className = demo.paused ? "rec paused" : "rec on";
+  mm.st.textContent = demo.paused ? "Paused" : "Listening";
+  if (demo.paused) mm.you.style.transform = mm.them.style.transform = "scaleX(.02)";
+});
+document.querySelectorAll('input[name="mlang"]').forEach(r => r.addEventListener("change", () => { if (demo) mPlay(); }));
+document.querySelectorAll(".files-tabs [data-file]").forEach(b => b.addEventListener("click", () => {
+  fileTab = b.dataset.file;
+  document.querySelectorAll(".files-tabs [data-file]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  renderFiles();
+}));
 
 /* ---------- tagline: words light up one by one as they cross the middle of the screen ---------- */
 const tag = $("tagline");

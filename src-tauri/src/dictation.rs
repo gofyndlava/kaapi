@@ -241,6 +241,14 @@ impl Dictation {
         self.load_engine_in_background(self.language().pack);
     }
 
+    /// Transcribe audio in a given language (used by meetings). Loads that language's pack if needed.
+    pub fn transcribe_in(&self, pcm: &[f32], lang: &Language) -> Result<String, String> {
+        self.ensure_engine(lang.pack)?;
+        let guard = self.engine.lock().unwrap();
+        let engine = guard.as_ref().ok_or("model not loaded")?;
+        Ok(engine.transcribe(pcm, lang.code).map_err(|e| e.to_string())?.text)
+    }
+
     fn transcribe(&self, pcm: &[f32]) -> Result<(String, &'static Language), String> {
         let lang = self.language();
         self.ensure_engine(lang.pack)?;

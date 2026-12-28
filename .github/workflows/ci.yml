@@ -74,3 +74,21 @@ jobs:
       - name: UI behaviour tests
         working-directory: tests/ui
         run: npm install --no-audit --no-fund && npm test
+
+  docs:
+    name: Docs (OKF bundle, links, diagrams)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml
+      - run: python3 scripts/check-docs.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Mermaid diagrams parse
+        working-directory: tests/docs
+        run: npm install --no-audit --no-fund && node check-diagrams.mjs
+

@@ -118,3 +118,66 @@ fn wrong_language_code_is_a_clean_error() {
     // silence → empty text, no panic
     assert_eq!(engine.transcribe(&vec![0.0; 16000 * 2], "kn").unwrap().text, "");
 }
+
+/// A two-person "call" in Kannada: you speak first, then the other side answers over the call audio.
+/// Runs the full meetings pipeline: chunked live feed → segmenter → tinyasr → timed transcript → files on disk.
+#[test]
+fn meeting_two_tracks_real_kannada_speech() {
+    use kaapi_core::meeting::{LiveMeeting, MeetingStore, Track};
+    let (Some(models), Some(samples)) = (env_dir("KAAPI_TEST_MODELS", "/tmp/tinyasr/models"), env_dir("KAAPI_TEST_SAMPLES", "/tmp/samples")) else {
+        eprintln!("SKIP: set KAAPI_TEST_MODELS and KAAPI_TEST_SAMPLES");
+        return;
+    };
+    let wav = samples.join("kn.wav");
+    if !wav.is_file() {
+        eprintln!("SKIP: kn.wav missing");
+        return;
+    }
+    let store = ModelStore::new(tempfile::tempdir().unwrap().keep()).with_search_dir(&models);
+    let (a, v) = store.ensure("ta-te-kn-ml", &mut |_| {}).unwrap();
+    let engine = Engine::load_files(&a, &v, "ta-te-kn-ml").unwrap();
+    let expected = "ನಮಸ್ಕಾರ, ಇದು ಒಂದು ಪರೀಕ್ಷೆ. ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಸಭೆ ಇದೆ.";
+
+    // build the two tracks with a little room noise, then the other side answers after you finish
+    let speech = read_wav(&wav);
+    let gap = vec![0.0f32; 16_000];
+    let mut you: Vec<f32> = [gap.clone(), speech.clone(), gap.clone(), vec![0.0; speech.len()], gap.clone()].concat();
+    let mut them: Vec<f32> = [gap.clone(), vec![0.0; speech.len()], gap.clone(), speech.clone(), gap.clone()].concat();
+    let mut x: u32 = 7;
+    for s in you.iter_mut().chain(them.iter_mut()) {
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        *s += 0.002 * ((x as f32 / u32::MAX as f32) * 2.0 - 1.0);
+    }
+
+    let mut live = LiveMeeting::new("Kannada test call", "kn", 1_766_930_400);
+    let mut pending = Vec::new();
+    for (ya, ta) in you.chunks(1_600).zip(them.chunks(1_600)) {
+        pending.extend(live.feed(Track::You, ya));
+        pending.extend(live.feed(Track::Them, ta));
+    }
+    pending.extend(live.finish());
+    for (track, utt) in &pending {
+        let t = engine.transcribe(&utt.pcm, "kn").unwrap();
+        live.add_text(*track, utt, &t.text);
+    }
+    let m = &live.meeting;
+    let side = |t: Track| m.segments.iter().filter(|s| s.track == t).map(|s| s.text.as_str()).collect::<Vec<_>>().join(" ");
+    let (you_text, them_text) = (side(Track::You), side(Track::Them));
+    eprintln!("utterances: {}\n  You:  {you_text}\n  Them: {them_text}", pending.len());
+    for line in &m.segments {
+        eprintln!("  [{:>6} ms] {:>4}: {}", line.start_ms, line.track.label(), line.text);
+    }
+    assert!(cer(expected, &you_text) < 0.6, "You track: {you_text}");
+    assert!(cer(expected, &them_text) < 0.6, "Them track: {them_text}");
+    let first_you = m.segments.iter().find(|s| s.track == Track::You).unwrap();
+    let first_them = m.segments.iter().find(|s| s.track == Track::Them).unwrap();
+    assert!(first_you.start_ms < first_them.start_ms, "transcript is in time order");
+    assert!((first_you.start_ms as i64 - 1000).abs() < 400, "you start near 1 s: {}", first_you.start_ms);
+
+    let dir = tempfile::tempdir().unwrap();
+    let saved = MeetingStore::new(dir.path()).save(m).unwrap();
+    let md = std::fs::read_to_string(saved.join("meeting.md")).unwrap();
+    assert!(md.starts_with("---\ntype: Meeting\n") && md.contains("**Them**") && in_script(&md, 0x0C80, 0x0CFF));
+}

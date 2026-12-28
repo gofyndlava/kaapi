@@ -6,11 +6,13 @@
 //! * [`audio`]   — downmix + resample microphone audio to the 16 kHz mono tinyasr expects
 //! * [`store`]   — settings and dictation history (JSON files)
 //! * [`hotkey`]  — tap / hold / toggle decision logic, identical on every platform
+//! * [`meeting`] — two-track meeting transcripts: segmenting, Markdown / SRT / VTT, storage and retention
 
 pub mod asr;
 pub mod audio;
 pub mod hotkey;
 pub mod lang;
+pub mod meeting;
 pub mod models;
 pub mod store;
 

@@ -1,80 +1,94 @@
-# ☕ Kaapi — voice typing for Kannada, Telugu, Tamil & more
+<p align="center">
+  <a href="https://gofyndlava.github.io/kaapi"><img src="site/og.png" alt="A yellow railway station name board reading Kaapi in Kannada, Telugu, Tamil and English" width="720"></a>
+</p>
 
-Press a shortcut, speak, and Kaapi types your words into **any app**. Free, open source, and **100% offline**.
+<h3 align="center">Speak in your language. Kaapi types it for you.</h3>
 
-**Website and downloads:** https://gofyndlava.github.io/kaapi
+<p align="center">
+  Free, offline voice typing and meeting transcripts for ಕನ್ನಡ Kannada, తెలుగు Telugu, தமிழ் Tamil, മലയാളം Malayalam, हिन्दी Hindi and eight more languages.<br>
+  macOS · Windows · Linux
+</p>
 
-> **Early preview.** Kaapi is new and its installers are not yet signed by Apple or Microsoft. Expect rough edges, and please [open an issue](https://github.com/gofyndlava/kaapi/issues) when something breaks or a word comes out wrong.
+<p align="center">
+  <a href="https://gofyndlava.github.io/kaapi"><b>Download</b></a> ·
+  <a href="docs/start/first-dictation.md">Get started</a> ·
+  <a href="docs/index.md">Documentation</a> ·
+  <a href="docs/project/roadmap.md">Roadmap</a> ·
+  <a href="https://github.com/gofyndlava/kaapi/issues/new/choose">Report a problem</a>
+</p>
 
-- Languages: ಕನ್ನಡ Kannada · తెలుగు Telugu · தமிழ் Tamil · മലയാളം Malayalam · हिन्दी Hindi · मराठी · বাংলা · ગુજરાતી · ਪੰਜਾਬੀ · ଓଡ଼ିଆ · অসমীয়া · اردو · English
-- Platforms: macOS 12+, Windows 10/11, Linux (X11; Wayland via tray)
-- Engine: [tinyasr](https://github.com/dkaraush/tinyasr) (~37 MB model, ~25× faster than real time on CPU)
-- Modes: tap to start / tap to stop, or hold to talk. Previous clipboard is restored after pasting.
+<p align="center">
+  <a href="https://github.com/gofyndlava/kaapi/actions/workflows/ci.yml"><img src="https://github.com/gofyndlava/kaapi/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/gofyndlava/kaapi/releases"><img src="https://img.shields.io/github/v/release/gofyndlava/kaapi?include_prereleases&label=release&color=F5C400" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-black" alt="GPL-3.0 licence"></a>
+</p>
+
+> [!NOTE]
+> **Early preview.** Installers aren't signed by Apple or Microsoft yet, so your computer warns you the first time. The install guides show the one extra click. Please [tell us](https://github.com/gofyndlava/kaapi/issues/new/choose) when something breaks or a word comes out wrong.
+
+## What it does
+
+**Dictation.** Hold `Ctrl` `Shift` `Space`, speak, let go. The words appear wherever your cursor is: Gmail, WhatsApp Web, Google Docs, Word, Notes, your code editor. Your clipboard is put back afterwards.
+
+**Meetings** *(next release)*. Record a Zoom, Meet or Teams call, or a conversation in the room, without a bot. Kaapi transcribes **You** (your mic) and **Them** (the call audio) live, and saves the meeting as Markdown and subtitle files you own.
+
+**Private by design.** Speech becomes text on your computer. No account, no server, no tracking. It works on a train with no signal.
+
+```mermaid
+flowchart LR
+    A["🎙️ You speak<br/>ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಮೀಟಿಂಗ್ ಇದೆ"] --> B["☕ Kaapi<br/>on your computer"]
+    B --> C["⌨️ Text at your cursor"]
+    B --> D["📝 Meeting transcript<br/>You · Them, timed"]
+```
 
 ## Install
 
-Download the installer for your OS from the **Releases** page (or the download site):
+| Your computer | Download | Guide |
+|---|---|---|
+| Mac with Apple chip | `Kaapi_x.y.z_aarch64.dmg` | [macOS](docs/start/install-macos.md) |
+| Mac with Intel | `Kaapi_x.y.z_x64.dmg` | [macOS](docs/start/install-macos.md) |
+| Windows 10 / 11 | `Kaapi_x.y.z_x64-setup.exe` or `.msi` | [Windows](docs/start/install-windows.md) |
+| Linux | `.AppImage`, `.deb`, `.rpm` | [Linux](docs/start/install-linux.md) |
 
-| OS | File |
+Get them from the [website](https://gofyndlava.github.io/kaapi) or the [releases page](https://github.com/gofyndlava/kaapi/releases). Then try [your first dictation](docs/start/first-dictation.md).
+
+## Languages
+
+| Included | Added from inside the app, about 30 MB once |
 |---|---|
-| macOS (Apple Silicon / Intel) | `Kaapi_x.y.z_aarch64.dmg` / `_x64.dmg` — drag to Applications |
-| Windows | `Kaapi_x.y.z_x64-setup.exe` (or `.msi`) |
-| Linux | `.AppImage`, `.deb`, `.rpm` |
+| ಕನ್ನಡ Kannada · తెలుగు Telugu · தமிழ் Tamil · മലയാളം Malayalam | हिन्दी Hindi · मराठी Marathi · اردو Urdu · বাংলা Bengali · ગુજરાતી Gujarati · ਪੰਜਾਬੀ Punjabi · ଓଡ଼ିଆ Odia · অসমীয়া Assamese · English |
 
-**macOS first run:** open Kaapi and grant **Microphone** and **Accessibility** (Kaapi's "Getting ready" list walks you through it). If the build isn't notarized, right-click → Open once.
+All 22 scheduled Indian languages are [on the roadmap](docs/project/meetings-and-languages-plan.md#reaching-all-22-scheduled-languages).
+
+## Documentation
+
+The [`docs/`](docs/index.md) folder is an [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) bundle: plain Markdown with a small metadata header, readable by people and by AI tools.
+
+| If you want to… | Read |
+|---|---|
+| Install and start | [Start here](docs/start/index.md) |
+| Record meetings | [Record a meeting](docs/start/meetings.md) |
+| Fix something | [Troubleshooting](docs/help/troubleshooting.md) · [FAQ](docs/help/faq.md) |
+| Know what happens to your data | [Privacy](docs/help/privacy.md) |
+| Understand the code | [Architecture](docs/how-it-works/architecture.md) · [Dictation flow](docs/how-it-works/dictation-flow.md) · [Meetings pipeline](docs/how-it-works/meetings-pipeline.md) |
+| Build, test or release | [Build from source](docs/build/build-from-source.md) · [Testing](docs/build/testing.md) · [Releasing](docs/build/releasing.md) |
 
 ## Build from source
 
-Prereqs: Rust (stable), and on Linux `libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libxdo-dev libxkbcommon-dev`.
-
 ```bash
-# macOS only, once: create a stable local signing identity so permissions survive rebuilds
-bash scripts/macos-local-signing.sh
-
-bash scripts/build-local.sh      # fetches the model, builds, signs, bundles
-# dev mode:
-cargo install tauri-cli --version "^2" --locked
-bash scripts/fetch-models.sh && cargo tauri dev
+git clone https://github.com/gofyndlava/kaapi.git && cd kaapi
+bash scripts/macos-local-signing.sh   # macOS only, once: keeps permissions across rebuilds
+bash scripts/build-local.sh           # fetches the model, builds and bundles
 ```
 
-Why the signing step? macOS ties Microphone/Accessibility grants to the app's code signature. Ad-hoc builds get a new signature on every rebuild, so grants go stale and paste silently fails (text only reaches history/clipboard). A stable identity fixes that. See [docs/SIGNING.md](docs/SIGNING.md).
+Details, Windows and Linux prerequisites: [build from source](docs/build/build-from-source.md).
 
-## Tests
+## Contributing
 
-```bash
-cargo test -p kaapi-core                      # unit tests
-KAAPI_TEST_MODELS=... KAAPI_TEST_SAMPLES=... cargo test -p kaapi-core --release --test e2e   # real speech
-(cd tests/ui && npm i && node ui.test.js)     # settings UI
-```
+The most useful thing you can do is use Kaapi in your language and report where it gets words wrong. Code, docs and translations are welcome too: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Troubleshooting
+## Credits and licence
 
-- **Text shows in history but isn't pasted (macOS):** Accessibility isn't granted for *this* build. System Settings → Privacy & Security → Accessibility → remove Kaapi (−), re-add it, restart Kaapi. Build with a stable identity to avoid repeating this.
-- **No audio / empty text:** check Microphone permission and the selected input device; speak in the language selected in Kaapi.
-- **Linux/Wayland:** global shortcuts and synthetic paste are limited; use the tray's Start/stop item.
+Kaapi is free software under the [GNU GPL v3](LICENSE). Speech recognition by [tinyasr](https://github.com/dkaraush/tinyasr); app framework by [Tauri](https://tauri.app); website type by [Ek Type](https://github.com/EkType/Anek). Full list: [third-party notices](docs/project/third-party.md).
 
-## Limitations / roadmap
-
-One language per recording (no code-mixing yet) · modifier-only shortcuts (e.g. Right ⌘) · auto-update · sounds · language auto-detect.
-
-## Website
-
-The download site lives in `site/`. Edit the sources in `site/src/` (`index.html`, `privacy.html`, `404.html`, shared `base.css`), set `REPO` at the top of `scripts/build-site.py`, then run:
-
-```bash
-pip install fonttools brotli pillow
-python3 scripts/build-site.py     # writes site/*.html, favicon.svg, apple-touch-icon.png, og.png
-cd site && python3 -m http.server 8080
-```
-
-The build inlines the Anek typeface (Ek Type, SIL OFL), subset to the characters each page uses, so Kannada, Telugu, Tamil, Malayalam and Hindi render the same on every computer.
-
-Design skills used for the site (unslop, Impeccable, elayadesign landing-page-design and others) are installed for local use in `.claude/skills/`, which is not committed.
-
-## Docs
-
-[Architecture](docs/ARCHITECTURE.md) · [Signing & releases](docs/SIGNING.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY.md) · `legacy/` holds the earlier Swift prototype.
-
-## License
-
-GPL-3.0-or-later (required by tinyasr). See [LICENSE](LICENSE).
+Named after South Indian filter coffee. ☕

@@ -14,7 +14,12 @@
 </header>
 <div class="tag">Hot, fast, offline voice typing for Kannada, Telugu, Tamil &amp; more. Nothing leaves your computer.</div>
 
-<main>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tabBtn-dictation" aria-selected="true" data-tab="dictation">Dictation</button>
+  <button role="tab" id="tabBtn-meetings" aria-selected="false" data-tab="meetings">Meetings <span class="rec-dot hidden" id="recDot"></span></button>
+</nav>
+
+<main id="tab-dictation">
   <section id="setup">
     <h2>Getting ready</h2>
     <div id="checklist"></div>
@@ -70,10 +75,72 @@
   </section>
 </main>
 
+<main id="tab-meetings" class="hidden">
+  <section id="meetIdle">
+    <h2>Record a meeting</h2>
+    <div class="row"><input id="meetTitle" type="text" placeholder="Title (optional), e.g. Weekly sync" class="grow" /></div>
+    <div class="row"><div class="grow">Transcribed in <b id="meetLang"></b> <small>Change the language on the Dictation tab before you start.</small></div></div>
+    <div class="row hidden" id="screenRow">
+      <span class="pill bad">!</span>
+      <div class="grow">Screen Recording <small>macOS needs it to hear the other people on the call. Without it Kaapi records only your microphone.</small></div>
+      <button id="allowScreen">Allow…</button>
+    </div>
+    <div class="row"><button id="meetStart" class="primary">Start recording</button><small>No bot joins the call. Your microphone is recorded as <b>You</b>, the call audio as <b>Them</b>.</small></div>
+    <div class="err hidden" id="meetErr"></div>
+  </section>
+
+  <section id="meetLive" class="hidden">
+    <h2>Recording <span id="meetLiveTitle"></span></h2>
+    <div class="row">
+      <div class="clock grow" id="meetClock">00:00</div>
+      <button id="meetPause">Pause</button>
+      <button id="meetMute">Mute my mic</button>
+      <button id="meetStop" class="primary">Stop and save</button>
+    </div>
+    <div class="row"><span class="who">You</span><div class="bar wide"><i id="lvYou"></i></div></div>
+    <div class="row"><span class="who">Them</span><div class="bar wide"><i id="lvThem"></i></div></div>
+    <div class="err hidden" id="themErr"></div>
+  </section>
+
+  <section id="meetSaving" class="hidden">
+    <h2>Finishing</h2>
+    <div class="row"><small>Transcribing the last few seconds and saving your meeting…</small></div>
+  </section>
+
+  <section id="transcriptBox" class="hidden">
+    <h2 id="transcriptHead">Live transcript</h2>
+    <div class="transcript" id="transcript"></div>
+    <div class="row hidden" id="transcriptActions">
+      <button id="copyTranscript">Copy as Markdown</button>
+      <button id="revealMeeting">Show in folder</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Past meetings <button id="openMeetFolder" style="float:right;font-size:12px;padding:2px 8px">Open folder</button></h2>
+    <div class="hist" id="meetList"></div>
+  </section>
+
+  <section>
+    <h2>Keep meetings</h2>
+    <div class="row">
+      <div class="grow">Delete meetings automatically <small id="meetDir"></small></div>
+      <select id="retention">
+        <option value="forever">Never</option>
+        <option value="month">After 30 days</option>
+        <option value="week">After 7 days</option>
+        <option value="day">After 24 hours</option>
+      </select>
+    </div>
+    <div class="row"><small>Each meeting is a folder with <b>meeting.md</b>, <b>.srt</b> and <b>.vtt</b> files. Audio is never saved.</small></div>
+  </section>
+</main>
+
 <footer>
   Kaapi is free &amp; open source (GPL-3.0). Speech recognition by <a data-url="https://github.com/dkaraush/tinyasr">tinyasr</a>.
   <a data-url="https://github.com/gofyndlava/kaapi">Source &amp; issues</a>
 </footer>
 <script src="app.js"></script>
+<script src="meetings.js"></script>
 </body>
 </html>

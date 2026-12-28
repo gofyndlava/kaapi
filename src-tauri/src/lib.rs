@@ -1,9 +1,13 @@
 mod dictation;
+mod meeting_capture;
+mod meetings;
 mod paste;
 mod permissions;
 mod recorder;
 
 use dictation::{show_main, Dictation};
+use meetings::{MeetingState, Meetings};
+use kaapi_core::meeting::{Meeting, MeetingMeta};
 use kaapi_core::{
     lang::{self, Language},
     store::{HistoryEntry, Settings},
@@ -21,6 +25,7 @@ use tauri_plugin_global_shortcut::ShortcutState;
 use tauri_plugin_opener::OpenerExt;
 
 type Dict<'a> = State<'a, Arc<Dictation>>;
+type Meet<'a> = State<'a, Arc<Meetings>>;
 
 #[derive(Serialize)]
 struct PackInfo {
@@ -40,6 +45,7 @@ struct AppState {
     history: Vec<HistoryEntry>,
     shortcut_error: Option<String>,
     data_dir: String,
+    meetings_dir: String,
 }
 
 fn build_state(d: &Arc<Dictation>, app: &AppHandle) -> AppState {
@@ -61,6 +67,7 @@ fn build_state(d: &Arc<Dictation>, app: &AppHandle) -> AppState {
         history: d.store.load_history(),
         shortcut_error: d.shortcut_error.lock().unwrap().clone(),
         data_dir: d.store.dir().display().to_string(),
+        meetings_dir: app.try_state::<Arc<Meetings>>().map(|m| m.root().display().to_string()).unwrap_or_default(),
     }
 }
 
@@ -141,12 +148,86 @@ fn cancel_dictation(d: Dict) {
     d.cancel();
 }
 
+// ---- meetings -------------------------------------------------------------------------------------
+
+#[tauri::command]
+fn meeting_state(m: Meet) -> MeetingState {
+    m.state()
+}
+
+#[tauri::command]
+fn meeting_start(m: Meet, title: String) -> Result<MeetingState, String> {
+    m.inner().start(&title)
+}
+
+#[tauri::command]
+fn meeting_stop(m: Meet) -> MeetingState {
+    m.stop()
+}
+
+#[tauri::command]
+fn meeting_pause(m: Meet, paused: bool) -> MeetingState {
+    m.set_paused(paused);
+    m.state()
+}
+
+#[tauri::command]
+fn meeting_mute(m: Meet, muted: bool) -> MeetingState {
+    m.set_muted(muted);
+    m.state()
+}
+
+#[tauri::command]
+fn meetings_list(m: Meet) -> Vec<MeetingMeta> {
+    m.list()
+}
+
+#[tauri::command]
+fn meeting_get(m: Meet, id: String) -> Result<Meeting, String> {
+    m.get(&id)
+}
+
+#[tauri::command]
+fn meeting_delete(m: Meet, id: String) -> Result<Vec<MeetingMeta>, String> {
+    m.delete(&id)?;
+    Ok(m.list())
+}
+
+/// Show a meeting's folder (or the meetings folder when `id` is empty) in Finder / Explorer / Files.
+#[tauri::command]
+fn meeting_reveal(app: AppHandle, m: Meet, id: String) -> Result<(), String> {
+    let path = if id.is_empty() {
+        let root = m.root();
+        std::fs::create_dir_all(&root).map_err(|e| e.to_string())?;
+        root
+    } else {
+        m.dir_of(&id).join("meeting.md")
+    };
+    app.opener().reveal_item_in_dir(path).map_err(|e| e.to_string())
+}
+
+fn toggle_meeting(app: &AppHandle) {
+    if let Some(m) = app.try_state::<Arc<Meetings>>() {
+        if m.is_recording() {
+            m.stop();
+        } else if let Err(e) = m.inner().start("") {
+            log::warn!("meeting: {e}");
+            show_main(app);
+            let _ = tauri::Emitter::emit(app, "meeting-error", serde_json::json!({ "message": e }));
+        }
+    }
+}
+
 fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", "Open Kaapi", true, None::<&str>)?;
     let toggle = MenuItem::with_id(app, "toggle", "Start / stop dictation", true, None::<&str>)?;
     let cancel = MenuItem::with_id(app, "cancel", "Cancel recording", true, None::<&str>)?;
+    let meeting = MenuItem::with_id(app, "meeting", "Start / stop meeting", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Kaapi", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&open, &toggle, &cancel, &PredefinedMenuItem::separator(app)?, &quit])?;
+    let menu = Menu::with_items(
+        app,
+        &[&open, &toggle, &cancel, &PredefinedMenuItem::separator(app)?, &meeting, &PredefinedMenuItem::separator(app)?, &quit],
+    )?;
     let mut tray = TrayIconBuilder::with_id("kaapi")
         .tooltip("Kaapi")
         .menu(&menu)
@@ -162,7 +243,20 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
                     d.cancel();
                 }
             }
-            "quit" => app.exit(0),
+            "meeting" => toggle_meeting(app),
+            "quit" => {
+                if let Some(m) = app.try_state::<Arc<Meetings>>() {
+                    // never lose a meeting in progress: stop, then wait (up to 20 s) for the save
+                    m.stop();
+                    for _ in 0..200 {
+                        if m.state().phase != "saving" {
+                            break;
+                        }
+                        std::thread::sleep(std::time::Duration::from_millis(100));
+                    }
+                }
+                app.exit(0)
+            }
             _ => {}
         });
     if let Some(icon) = app.default_window_icon() {
@@ -216,6 +310,9 @@ pub fn run() {
             let handle = app.handle().clone();
             let dict = Dictation::new(handle.clone())?;
             app.manage(dict.clone());
+            let meetings = Meetings::new(handle.clone(), dict.clone());
+            app.manage(meetings.clone());
+            std::thread::spawn(move || meetings.sweep());
 
             create_overlay(&handle)?;
             setup_tray(&handle)?;
@@ -253,6 +350,15 @@ pub fn run() {
             clear_history,
             toggle_dictation,
             cancel_dictation,
+            meeting_state,
+            meeting_start,
+            meeting_stop,
+            meeting_pause,
+            meeting_mute,
+            meetings_list,
+            meeting_get,
+            meeting_delete,
+            meeting_reveal,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Kaapi");

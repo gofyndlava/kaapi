@@ -1,0 +1,41 @@
+name: Wrong words
+description: Kaapi heard you, but wrote something different. These reports make recognition better.
+title: "[wrong words] "
+labels: [recognition]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [Kannada, Telugu, Tamil, Malayalam, Hindi, Marathi, Urdu, Bengali, Gujarati, Punjabi, Odia, Assamese, English]
+    validations: { required: true }
+  - type: textarea
+    id: said
+    attributes:
+      label: What you said
+      description: Type it in your language's script, exactly as you meant it.
+    validations: { required: true }
+  - type: textarea
+    id: got
+    attributes:
+      label: What Kaapi wrote
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Dictation, Meeting - my microphone (You), Meeting - the call audio (Them)]
+  - type: checkboxes
+    id: conditions
+    attributes:
+      label: Conditions (tick any that apply)
+      options:
+        - label: Noisy room
+        - label: English words mixed in
+        - label: Names or places
+        - label: Laptop's built-in microphone
+  - type: input
+    id: version
+    attributes:
+      label: Kaapi version and OS
+      placeholder: 0.1.0 on macOS 15, M2

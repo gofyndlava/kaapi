@@ -63,13 +63,22 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: 'Kaapi ${{ github.ref_name }}'
           releaseBody: |
-            ## Install
-            - **macOS**: download the `.dmg` for your Mac (`aarch64` = Apple Silicon M1–M5, `x64` = Intel), open it and drag Kaapi to Applications.
-            - **Windows**: run the `-setup.exe` (or the `.msi`).
-            - **Linux**: `.AppImage` (any distro), `.deb` (Debian/Ubuntu) or `.rpm` (Fedora).
+            Speak in your language. Kaapi types it for you, offline.
 
-            First launch: allow Microphone (and, on macOS, Accessibility so Kaapi can paste). Everything runs offline.
-            See the README for details.
+            ### Which file do I need?
+            | Your computer | File | Guide |
+            |---|---|---|
+            | Mac with Apple chip (M1 and newer) | `*_aarch64.dmg` | [Install on macOS](https://github.com/gofyndlava/kaapi/blob/main/docs/start/install-macos.md) |
+            | Mac with Intel | `*_x64.dmg` | [Install on macOS](https://github.com/gofyndlava/kaapi/blob/main/docs/start/install-macos.md) |
+            | Windows 10 / 11 | `*_x64-setup.exe` (or `.msi`) | [Install on Windows](https://github.com/gofyndlava/kaapi/blob/main/docs/start/install-windows.md) |
+            | Linux | `.AppImage`, `.deb` or `.rpm` | [Install on Linux](https://github.com/gofyndlava/kaapi/blob/main/docs/start/install-linux.md) |
+
+            **Early preview:** installers aren't signed yet. On a Mac, Control-click Kaapi → Open the first time. On Windows, choose More info → Run anyway.
+
+            ### What's new
+            See the [changelog](https://github.com/gofyndlava/kaapi/blob/main/CHANGELOG.md).
+
+            Something wrong? [Report it](https://github.com/gofyndlava/kaapi/issues/new/choose). Wrong words in your language are the most useful reports.
           releaseDraft: true
           prerelease: true
           args: ${{ matrix.args }}

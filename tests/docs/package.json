@@ -1,0 +1,7 @@
+{
+  "name": "kaapi-docs-tests",
+  "private": true,
+  "type": "module",
+  "description": "Validates Mermaid diagrams in the docs",
+  "dependencies": { "jsdom": "^26.0.0", "mermaid": "^11.0.0" }
+}

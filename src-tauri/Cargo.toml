@@ -32,3 +32,5 @@ enigo = "0.6"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-plugin-macos-permissions = "2"
+# Meetings: hear the other side of a call (system audio) on macOS 13+.
+screencapturekit = "12"

@@ -4,5 +4,7 @@
 <dict>
   <key>NSMicrophoneUsageDescription</key>
   <string>Kaapi listens to your voice to type what you say. Audio never leaves your Mac.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>In Meetings, Kaapi records the call audio so it can transcribe what others say. Audio never leaves your Mac.</string>
 </dict>
 </plist>

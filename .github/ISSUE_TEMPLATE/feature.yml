@@ -1,0 +1,18 @@
+name: Idea or feature request
+description: Something Kaapi should do. Check the roadmap first.
+title: "[idea] "
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: "See what's planned on the [roadmap](https://github.com/gofyndlava/kaapi/blob/main/docs/project/roadmap.md)."
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation, not the solution. "I write emails in Telugu but…"
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help

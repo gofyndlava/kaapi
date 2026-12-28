@@ -71,6 +71,7 @@ function render() {
 
   renderChecklist();
   renderHistory();
+  if (window.renderMeetings) window.renderMeetings();
 }
 
 function renderChecklist() {

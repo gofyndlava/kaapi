@@ -20,6 +20,10 @@ pub struct Settings {
     pub onboarded: bool,
     pub launch_at_login: bool,
     pub history_limit: usize,
+    /// Where meetings are saved. Empty = the default `Documents/Kaapi Meetings`.
+    pub meetings_dir: String,
+    /// How long meetings are kept before they are removed automatically.
+    pub meeting_retention: crate::meeting::Retention,
 }
 
 impl Default for Settings {
@@ -33,6 +37,8 @@ impl Default for Settings {
             onboarded: false,
             launch_at_login: false,
             history_limit: 200,
+            meetings_dir: String::new(),
+            meeting_retention: crate::meeting::Retention::Forever,
         }
     }
 }
