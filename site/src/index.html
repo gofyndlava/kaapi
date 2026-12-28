@@ -254,7 +254,7 @@ section.block { padding-top: var(--s-900); }
     <div class="intro">
       <div>
         <h1 class="heading-1">Speak in your language.<br>Kaapi types it for you.</h1>
-        <p class="lede body-7">Hold a shortcut, say what you want to write, and it appears where your cursor is, in Kannada, Telugu, Tamil, Malayalam, Hindi and eight more languages. Everything runs on your own computer, and next it writes down your meetings too.</p>
+        <p class="lede body-7">Hold a shortcut, say what you want to write, and it appears where your cursor is, in Kannada, Telugu, Tamil, Malayalam, Hindi and eight more languages. It writes down your meetings too. Everything runs on your own computer.</p>
       </div>
       <div class="get">
         <a class="btn lg" href="#download" data-primary data-primary-main>
@@ -331,7 +331,7 @@ section.block { padding-top: var(--s-900); }
     <section class="wrap" aria-labelledby="meet-h">
       <div class="meet-head">
         <h2 class="heading-3" id="meet-h">Meetings, written down in the language you spoke</h2>
-        <span class="soon">Coming in version 0.2</span>
+        <span class="soon">New in version 0.2</span>
       </div>
       <p class="meet-lede body-8">Kaapi records your call from your own computer: your microphone as <b>You</b>, everyone else as <b>Them</b>. No bot joins and nobody has to let anyone in. The transcript appears while people talk, and the meeting is saved as files you keep.</p>
 
@@ -418,8 +418,7 @@ section.block { padding-top: var(--s-900); }
   <section class="wrap block" id="download" aria-labelledby="dl-h">
     <h2 class="heading-3" id="dl-h">Download</h2>
     <ul class="files" id="files">
-      <li data-kind="mac-arm"><div><strong>Mac with Apple chip</strong><small>M1 or newer, macOS 13 or later</small></div><span class="skel" aria-hidden="true"></span></li>
-      <li data-kind="mac-x64"><div><strong>Mac with Intel processor</strong><small>macOS 13 or later</small></div><span class="skel" aria-hidden="true"></span></li>
+      <li data-kind="mac"><div><strong>Mac</strong><small>Apple chip or Intel, macOS 13 or later</small></div><span class="skel" aria-hidden="true"></span></li>
       <li data-kind="win-exe"><div><strong>Windows</strong><small>Windows 10 or 11, 64 bit installer</small></div><span class="skel" aria-hidden="true"></span></li>
       <li data-kind="win-msi"><div><strong>Windows MSI package</strong><small>For computers managed by an IT team</small></div><span class="skel" aria-hidden="true"></span></li>
       <li data-kind="lin-app"><div><strong>Linux AppImage</strong><small>Runs on most distributions</small></div><span class="skel" aria-hidden="true"></span></li>
@@ -726,23 +725,16 @@ if ("IntersectionObserver" in window) {
 }
 
 /* ---------- downloads from the latest GitHub release ---------- */
-// Tauri file names: Kaapi_<v>_aarch64.dmg, Kaapi_<v>_x64.dmg, Kaapi_<v>_x64-setup.exe, Kaapi_<v>_x64_en-US.msi,
+// Tauri file names: Kaapi_<v>_universal.dmg (Apple chip + Intel), Kaapi_<v>_x64-setup.exe, Kaapi_<v>_x64_en-US.msi,
 // Kaapi_<v>_amd64.AppImage, Kaapi_<v>_amd64.deb, Kaapi-<v>-1.x86_64.rpm
 const KINDS = {
-  "mac-arm": [/aarch64\.dmg$/i, "Mac"], "mac-x64": [/(x64|x86_64)\.dmg$/i, "Mac"],
+  "mac": [/universal\.dmg$/i, "Mac"],
   "win-exe": [/x64-setup\.exe$/i, "Windows"], "win-msi": [/\.msi$/i, "Windows"],
   "lin-app": [/\.AppImage$/i, "Linux"], "lin-deb": [/\.deb$/i, "Linux"], "lin-rpm": [/\.rpm$/i, "Linux"],
 };
 const ua = navigator.userAgent;
 const os = /Mac/i.test(ua) && !/iPhone|iPad/i.test(ua) ? "mac" : /Win/i.test(ua) ? "win" : /Linux|X11/i.test(ua) && !/Android/i.test(ua) ? "linux" : null;
-function macKind() {
-  try {
-    const gl = document.createElement("canvas").getContext("webgl");
-    const r = gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL);
-    return /Intel/i.test(r) ? "mac-x64" : "mac-arm";
-  } catch (e) { return "mac-arm"; }
-}
-const mine = os === "mac" ? macKind() : os === "win" ? "win-exe" : os === "linux" ? "lin-app" : null;
+const mine = os === "mac" ? "mac" : os === "win" ? "win-exe" : os === "linux" ? "lin-app" : null;
 const size = b => b > 1e6 ? Math.round(b / 1e6) + " MB" : Math.round(b / 1e3) + " KB";
 const rows = [...document.querySelectorAll("#files li")];
 if (mine) { const r = rows.find(r => r.dataset.kind === mine); r.classList.add("mine"); r.parentNode.prepend(r); }

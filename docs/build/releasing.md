@@ -1,7 +1,7 @@
 ---
 type: Playbook
 title: Releasing a new version
-description: From version bump to published installers and an updated website, with the manual check that guards each release.
+description: From version bump to published installers and an updated website. Releases publish themselves once all installers build.
 tags: [release, maintainers]
 status: stable
 x-kaapi-audience: maintainers
@@ -16,13 +16,13 @@ flowchart TD
     CL --> PR[Merge to main · CI green]
     PR --> TAG["git tag vX.Y.Z && git push origin vX.Y.Z"]
     TAG --> RW[release.yml]
-    RW --> MA[macOS Apple chip .dmg]
-    RW --> MI[macOS Intel .dmg]
+    RW --> MA[macOS universal .dmg]
     RW --> WI[Windows .exe + .msi]
     RW --> LI[Linux .AppImage .deb .rpm]
-    MA & MI & WI & LI --> DR[Draft release<br/>marked pre-release]
-    DR --> MC[Manual check on real machines]
-    MC --> PUB[Publish]
+    MA & WI & LI --> DR[Draft release]
+    DR --> CHK{All installers<br/>attached?}
+    CHK -- yes --> PUB[publish job makes it public]
+    CHK -- no --> FIX[Stays a draft · re-run]
     PUB --> SITE[Website download buttons<br/>pick it up automatically]
 ```
 
@@ -32,11 +32,9 @@ flowchart TD
 2. **Changelog.** Move items from *Unreleased* into a new `## [X.Y.Z] - YYYY-MM-DD` section in `CHANGELOG.md`.
 3. **Green main.** All CI jobs pass.
 4. **Tag and push.** `git tag vX.Y.Z && git push origin vX.Y.Z`
-5. **Wait for the draft.** About 20 to 30 minutes for all four builds.
-6. **Manual check** (below) on at least one Mac and one Windows machine.
-7. **Edit the draft.** Paste the changelog section into the release notes.
-8. **Publish.** Untick *pre-release* once signing is in place and the build is solid.
-9. **Check the website.** The download section should show the new version within a minute.
+5. **Wait.** About 20 to 40 minutes for the three builds. When all succeed, the `publish` job checks that the dmg, exe, msi, AppImage, deb and rpm are attached and publishes the release as *Latest*.
+6. **Check the website.** The download section shows the new version within a minute.
+7. **Manual check** (below) on at least one Mac and one Windows machine. If something is badly wrong, mark the release as a pre-release or draft again on GitHub while you fix it.
 
 # Manual check
 
@@ -55,7 +53,9 @@ flowchart TD
 
 # If a build fails
 
-Open the failed job in Actions, fix on `main`, then move the tag:
+**No runner** (*"The job was not acquired by Runner"*): GitHub had no free macOS machine. Nothing is wrong with the code. Re-run the failed job, or Actions → release → Run workflow with the same tag.
+
+**Code problem:** open the failed job in Actions, fix on `main`, then move the tag:
 
 ```bash
 git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z   # remove the tag

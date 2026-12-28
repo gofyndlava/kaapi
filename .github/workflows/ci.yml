@@ -49,7 +49,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-latest, windows-latest]
+        # macos-15-intel: the arm64 pool (macos-latest) often has no free machine; jobs sat queued for 15+ minutes.
+        os: [ubuntu-22.04, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

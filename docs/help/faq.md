@@ -48,4 +48,4 @@ Yes, in the next version: Zoom, Meet, Teams or in person, without a bot. See [Re
 No. Speech becomes text on your computer. See [privacy](privacy.md).
 
 **Why does my antivirus or OS warn me?**
-The early preview installers aren't signed yet. [Why, and what's planned](permissions-macos.md#the-permanent-fix).
+The installers aren't signed yet. [Why, and what's planned](permissions-macos.md#the-permanent-fix).

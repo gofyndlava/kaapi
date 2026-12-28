@@ -12,15 +12,12 @@ generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }
 
 - macOS 13 Ventura or newer.
 - About 150 MB of free space.
-- Know your chip: Apple menu → **About This Mac**. "Apple M1/M2/M3/M4/M5" means Apple chip; "Intel" means Intel.
 
 # Steps
 
-1. **Download** from the [website](https://gofyndlava.github.io/kaapi/#download). It picks the right file for you:
-   - Apple chip → `Kaapi_x.y.z_aarch64.dmg`
-   - Intel → `Kaapi_x.y.z_x64.dmg`
+1. **Download** `Kaapi_x.y.z_universal.dmg` from the [website](https://gofyndlava.github.io/kaapi/#download). The one file works on Macs with an Apple chip and with Intel.
 2. **Open the .dmg** and drag **Kaapi** onto **Applications**.
-3. **First launch.** Because the early preview isn't notarized by Apple yet, double-clicking shows *"Kaapi can't be opened"*. Instead:
+3. **First launch.** Because Kaapi isn't notarized by Apple yet, double-clicking shows *"Kaapi can't be opened"*. Instead:
    - In Applications, hold **Control** and click Kaapi → **Open** → **Open**.
    - You only do this once.
 4. **Grant two permissions.** Kaapi opens a *Getting ready* checklist:

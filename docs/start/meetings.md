@@ -8,7 +8,7 @@ x-kaapi-audience: users
 generated: { by: claude/opus-5.5, at: 2026-12-28T18:00:00Z }
 ---
 
-> **New, early preview.** Meetings arrive in the version after 0.1.0. Expect rough edges and tell us what breaks.
+> **New in 0.2.** Meetings are brand new. Tell us what breaks.
 
 # What it does
 

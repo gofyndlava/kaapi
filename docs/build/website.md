@@ -23,16 +23,15 @@ flowchart LR
 
 - **Edit** `site/src/`, never `site/*.html` directly.
 - **Build** with `python3 scripts/build-site.py` (needs `pip install fonttools brotli pillow`). It fills in the repository name, injects shared CSS, subsets and inlines the fonts so Indian scripts render identically everywhere, and draws the icons and share image.
-- **Deploy** happens on every push to `main` that touches `site/`.
+- **Deploy** happens on every push to `main` that touches `site/` (or Actions → pages → Run workflow). The workflow uploads in one job and deploys in the next; deploying in the same job raced GitHub's artifact API and failed with *No artifacts named "github-pages"*.
 
 # Downloads
 
-The page asks GitHub for the newest non-draft release (pre-releases included), matches files by name, and highlights the visitor's own system. Before any release exists, every row links to the releases page.
+The page asks GitHub for the newest published (non-draft) release, pre-releases included,, matches files by name, and highlights the visitor's own system. Before any release exists, every row links to the releases page.
 
 | Row | Matches |
 |---|---|
-| Mac with Apple chip | `*aarch64.dmg` |
-| Mac with Intel | `*x64.dmg` |
+| Mac (Apple chip or Intel) | `*universal.dmg` (falls back to `*aarch64.dmg` / `*x64.dmg`) |
 | Windows | `*x64-setup.exe` |
 | Windows MSI | `*.msi` |
 | Linux AppImage / .deb / .rpm | `*.AppImage` / `*.deb` / `*.rpm` |

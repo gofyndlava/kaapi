@@ -69,4 +69,4 @@ Control-click Kaapi in Applications → **Open** → **Open**. Only needed the f
 
 # Windows: "Windows protected your PC"
 
-Choose **More info** → **Run anyway**. The early preview isn't code signed yet.
+Choose **More info** → **Run anyway**. The installer isn't code signed yet.

@@ -4,6 +4,10 @@ Everything that changes for people using Kaapi, newest first. Format: [Keep a Ch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+First public release.
+
 ### Added
 - **Meetings.** Record a call or an in-person conversation without a bot. Your microphone is transcribed as *You* and the call audio as *Them*, live, in any of the 13 languages. Pause, mute your mic, and save as Markdown, SRT and VTT in `Documents/Kaapi Meetings`. Choose how long meetings are kept.
 - Tray menu item **Start / stop meeting**.
@@ -12,10 +16,12 @@ Everything that changes for people using Kaapi, newest first. Format: [Keep a Ch
 
 ### Changed
 - macOS 13 Ventura or newer is now required (call audio uses ScreenCaptureKit).
+- One Mac download for both Apple chip and Intel (`Kaapi_0.2.0_universal.dmg`) instead of two.
+- Releases are published automatically once every installer has built.
 
 ## [0.1.0] - 2026-12-28
 
-First early preview.
+First early preview. Never published: its Mac builds could not get a build machine.
 
 ### Added
 - Dictation in Kannada, Telugu, Tamil, Malayalam, Hindi, Marathi, Urdu, Bengali, Gujarati, Punjabi, Odia, Assamese and English, fully offline.
@@ -24,5 +30,6 @@ First early preview.
 - Installers for macOS (Apple chip and Intel), Windows and Linux.
 - Download website at https://gofyndlava.github.io/kaapi.
 
-[Unreleased]: https://github.com/gofyndlava/kaapi/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/gofyndlava/kaapi/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/gofyndlava/kaapi/releases/tag/v0.2.0
 [0.1.0]: https://github.com/gofyndlava/kaapi/releases/tag/v0.1.0

@@ -19,18 +19,18 @@
 
 <p align="center">
   <a href="https://github.com/gofyndlava/kaapi/actions/workflows/ci.yml"><img src="https://github.com/gofyndlava/kaapi/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="https://github.com/gofyndlava/kaapi/releases"><img src="https://img.shields.io/github/v/release/gofyndlava/kaapi?include_prereleases&label=release&color=F5C400" alt="Latest release"></a>
+  <a href="https://github.com/gofyndlava/kaapi/releases"><img src="https://img.shields.io/github/v/release/gofyndlava/kaapi?label=release&color=F5C400" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-black" alt="GPL-3.0 licence"></a>
 </p>
 
 > [!NOTE]
-> **Early preview.** Installers aren't signed by Apple or Microsoft yet, so your computer warns you the first time. The install guides show the one extra click. Please [tell us](https://github.com/gofyndlava/kaapi/issues/new/choose) when something breaks or a word comes out wrong.
+> **Free, and new.** Installers aren't signed by Apple or Microsoft yet, so your computer warns you the first time. The install guides show the one extra click. Please [tell us](https://github.com/gofyndlava/kaapi/issues/new/choose) when something breaks or a word comes out wrong.
 
 ## What it does
 
 **Dictation.** Hold `Ctrl` `Shift` `Space`, speak, let go. The words appear wherever your cursor is: Gmail, WhatsApp Web, Google Docs, Word, Notes, your code editor. Your clipboard is put back afterwards.
 
-**Meetings** *(next release)*. Record a Zoom, Meet or Teams call, or a conversation in the room, without a bot. Kaapi transcribes **You** (your mic) and **Them** (the call audio) live, and saves the meeting as Markdown and subtitle files you own.
+**Meetings**. Record a Zoom, Meet or Teams call, or a conversation in the room, without a bot. Kaapi transcribes **You** (your mic) and **Them** (the call audio) live, and saves the meeting as Markdown and subtitle files you own.
 
 **Private by design.** Speech becomes text on your computer. No account, no server, no tracking. It works on a train with no signal.
 
@@ -45,8 +45,7 @@ flowchart LR
 
 | Your computer | Download | Guide |
 |---|---|---|
-| Mac with Apple chip | `Kaapi_x.y.z_aarch64.dmg` | [macOS](docs/start/install-macos.md) |
-| Mac with Intel | `Kaapi_x.y.z_x64.dmg` | [macOS](docs/start/install-macos.md) |
+| Mac (Apple chip or Intel), macOS 13+ | `Kaapi_x.y.z_universal.dmg` | [macOS](docs/start/install-macos.md) |
 | Windows 10 / 11 | `Kaapi_x.y.z_x64-setup.exe` or `.msi` | [Windows](docs/start/install-windows.md) |
 | Linux | `.AppImage`, `.deb`, `.rpm` | [Linux](docs/start/install-linux.md) |
 
