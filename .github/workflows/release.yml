@@ -50,6 +50,17 @@ jobs:
         with:
           key: ${{ matrix.name }}
 
+      # apple-metal (pulled in by the speech engine) needs the macOS 26 SDK. GitHub's macOS 15 machines default to
+      # Xcode 16.4, so pick the newest installed Xcode 26.
+      - name: Use Xcode 26 (macOS 26 SDK)
+        if: runner.os == 'macOS'
+        run: |
+          x="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          [ -n "$x" ] || { echo "::error::no Xcode 26 on this runner"; ls -d /Applications/Xcode*; exit 1; }
+          sudo xcode-select -s "$x"
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
+
       - name: Linux system libraries
         if: runner.os == 'Linux'
         run: |
