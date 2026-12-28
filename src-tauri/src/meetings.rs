@@ -133,6 +133,7 @@ impl Meetings {
         if !permissions::screen_recording_granted() {
             permissions::request("screen-recording");
         }
+        self.dict.pin_engine(true);
         self.dict.load_engine_in_background(language.pack);
 
         let live = Arc::new(Mutex::new(LiveMeeting::new(title, language.code, now_secs())));
@@ -191,6 +192,7 @@ impl Meetings {
         let capture = match Capture::start(on_audio) {
             Ok(c) => c,
             Err(e) => {
+                self.dict.pin_engine(false);
                 let _ = jobs.send(Job::Finish);
                 return Err(e);
             }
@@ -247,6 +249,7 @@ impl Meetings {
             }
         }
         self.saving.store(false, SeqCst);
+        self.dict.pin_engine(false); // the model may be freed again once idle
         self.sweep();
         self.emit_state();
     }

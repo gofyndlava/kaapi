@@ -3,7 +3,7 @@ type: Overview
 title: What Kaapi is
 description: A free, offline voice typing app that writes Kannada, Telugu, Tamil and ten more Indian languages into any app.
 tags: [overview, users]
-resource: https://gofyndlava.github.io/kaapi
+resource: https://imlava.github.io/kaapi
 status: stable
 x-kaapi-audience: everyone
 generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }

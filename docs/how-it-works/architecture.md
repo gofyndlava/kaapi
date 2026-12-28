@@ -3,7 +3,7 @@ type: Architecture
 title: Architecture
 description: The pieces of Kaapi, what each one owns, and how they talk to each other.
 tags: [architecture, contributors]
-resource: https://github.com/gofyndlava/kaapi
+resource: https://github.com/imlava/kaapi
 status: stable
 x-kaapi-audience: contributors
 generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }

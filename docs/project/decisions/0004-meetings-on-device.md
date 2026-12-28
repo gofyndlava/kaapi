@@ -6,7 +6,7 @@ tags: [decision, meetings, privacy]
 status: stable
 x-kaapi-decision-status: accepted
 x-kaapi-decided: 2026-12-28
-x-kaapi-decided-by: human:gofyndlava
+x-kaapi-decided-by: human:imlava
 generated: { by: claude/opus-5.5, at: 2026-12-28T18:00:00Z }
 ---
 

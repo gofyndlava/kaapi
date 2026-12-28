@@ -40,6 +40,7 @@ sequenceDiagram
     U->>HK: press Ctrl+Shift+Space
     HK->>D: on_press
     D->>R: start(level callback)
+    D->>E: load model in the background (0.2–0.3 s, while you talk)
     D-->>U: overlay "ಕನ್ನಡ · Kannada"
     loop ~20 times a second
         R-->>D: level 0..1 → overlay bars
@@ -50,7 +51,7 @@ sequenceDiagram
     R-->>D: mono PCM, 16 kHz
     D-->>U: overlay "Transcribing…"
     D->>E: transcribe(pcm, kn)
-    Note over E: model already loaded at startup,<br/>~0.2 s for 5 s of speech
+    Note over E: ~0.2 s for 5 s of speech;<br/>model freed after 2 min idle
     E-->>D: "ನಾಳೆ ಬೆಳಿಗ್ಗೆ ..."
     D->>D: save to history
     D->>P: paste(text)

@@ -7,12 +7,14 @@
 //! * [`store`]   — settings and dictation history (JSON files)
 //! * [`hotkey`]  — tap / hold / toggle decision logic, identical on every platform
 //! * [`meeting`] — two-track meeting transcripts: segmenting, Markdown / SRT / VTT, storage and retention
+//! * [`mem`]     — hand freed memory back to the OS after a transcription
 
 pub mod asr;
 pub mod audio;
 pub mod hotkey;
 pub mod lang;
 pub mod meeting;
+pub mod mem;
 pub mod models;
 pub mod store;
 

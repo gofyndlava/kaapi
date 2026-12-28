@@ -6,9 +6,9 @@ Thank you for helping. Kaapi gets better fastest when people who speak these lan
 
 | You have… | Do this |
 |---|---|
-| Five minutes | Dictate a few sentences in your language and file a [wrong words report](https://github.com/gofyndlava/kaapi/issues/new?template=wrong-words.yml) for anything off |
-| A bug | Open a [bug report](https://github.com/gofyndlava/kaapi/issues/new?template=bug.yml) with your OS, Kaapi version and the log lines |
-| An idea | Start with a [feature request](https://github.com/gofyndlava/kaapi/issues/new?template=feature.yml) so we can agree on the shape first |
+| Five minutes | Dictate a few sentences in your language and file a [wrong words report](https://github.com/imlava/kaapi/issues/new?template=wrong-words.yml) for anything off |
+| A bug | Open a [bug report](https://github.com/imlava/kaapi/issues/new?template=bug.yml) with your OS, Kaapi version and the log lines |
+| An idea | Start with a [feature request](https://github.com/imlava/kaapi/issues/new?template=feature.yml) so we can agree on the shape first |
 | Code or docs | Read on |
 
 ## Making a change

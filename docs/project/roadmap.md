@@ -42,4 +42,4 @@ timeline
 
 Mobile apps, calendar-aware meeting briefs, Wayland-native shortcuts and paste.
 
-The detailed comparison with Granola and Hex Meetings is in the [meetings plan](meetings-and-languages-plan.md). Ideas and votes are welcome in [GitHub issues](https://github.com/gofyndlava/kaapi/issues).
+The detailed comparison with Granola and Hex Meetings is in the [meetings plan](meetings-and-languages-plan.md). Ideas and votes are welcome in [GitHub issues](https://github.com/imlava/kaapi/issues).

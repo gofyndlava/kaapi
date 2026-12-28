@@ -12,7 +12,7 @@
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, Sample, SampleFormat, SizedSample};
-use kaapi_core::audio::{downmix, StreamResampler, TARGET_RATE};
+use kaapi_core::audio::MonoConverter;
 use kaapi_core::meeting::Track;
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::mpsc;
@@ -94,21 +94,22 @@ impl Capture {
     }
 }
 
-/// Mono 16 kHz in ~100 ms blocks from interleaved device audio.
+/// Mono 16 kHz in ~100 ms blocks from interleaved device audio. Converts in place: the only allocation is the
+/// one 100 ms block handed on, ten times a second.
 struct Chunker {
-    channels: u16,
-    rs: StreamResampler,
+    conv: MonoConverter,
     out: Vec<f32>,
 }
 
 impl Chunker {
+    const BLOCK: usize = 1600; // 100 ms at 16 kHz
+
     fn new(rate: u32, channels: u16) -> Self {
-        Chunker { channels, rs: StreamResampler::new(rate, TARGET_RATE), out: Vec::with_capacity(3200) }
+        Chunker { conv: MonoConverter::new(rate, channels), out: Vec::with_capacity(Self::BLOCK * 2) }
     }
-    fn push(&mut self, interleaved: &[f32]) -> Option<Vec<f32>> {
-        let mono = downmix(interleaved, self.channels);
-        self.out.extend(self.rs.process(&mono));
-        (self.out.len() >= 1600).then(|| std::mem::take(&mut self.out))
+    fn push<T: Copy>(&mut self, interleaved: &[T], f: impl Fn(T) -> f32) -> Option<Vec<f32>> {
+        self.conv.push(interleaved, f, &mut self.out);
+        (self.out.len() >= Self::BLOCK).then(|| std::mem::replace(&mut self.out, Vec::with_capacity(Self::BLOCK * 2)))
     }
 }
 
@@ -179,8 +180,7 @@ where
     device.build_input_stream(
         config,
         move |data: &[T], _| {
-            let block: Vec<f32> = data.iter().map(|s| f32::from_sample(*s)).collect();
-            if let Some(chunk) = chunker.push(&block) {
+            if let Some(chunk) = chunker.push(data, |s| f32::from_sample(s)) {
                 on_audio(track, chunk);
             }
         },
@@ -228,7 +228,7 @@ mod mac {
                 return;
             }
             if let Ok(mut c) = self.chunker.lock() {
-                if let Some(chunk) = c.push(&mono) {
+                if let Some(chunk) = c.push(&mono, |s| s) {
                     (self.on_audio)(Track::Them, chunk);
                 }
             }

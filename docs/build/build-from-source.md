@@ -20,7 +20,7 @@ generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }
 # Quick start
 
 ```bash
-git clone https://github.com/gofyndlava/kaapi.git
+git clone https://github.com/imlava/kaapi.git
 cd kaapi
 bash scripts/fetch-models.sh        # puts the ta-te-kn-ml pack into src-tauri/resources/models
 cargo tauri dev                     # runs Kaapi with live reload of ui/
@@ -64,4 +64,4 @@ kaapi/
 └── .github/             CI, release, Pages, issue and PR templates
 ```
 
-Next: [testing](testing.md), then [contributing](https://github.com/gofyndlava/kaapi/blob/main/CONTRIBUTING.md).
+Next: [testing](testing.md), then [contributing](https://github.com/imlava/kaapi/blob/main/CONTRIBUTING.md).

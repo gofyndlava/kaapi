@@ -3,13 +3,13 @@ type: Policy
 title: Privacy
 description: Kaapi collects nothing; your voice and text stay on your computer.
 tags: [privacy, policy]
-resource: https://gofyndlava.github.io/kaapi/privacy.html
+resource: https://imlava.github.io/kaapi/privacy.html
 status: stable
 x-kaapi-audience: everyone
 generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }
 ---
 
-**Short version: Kaapi doesn't collect anything.** Your voice and your text stay on your computer. The same text is on the [website's privacy page](https://gofyndlava.github.io/kaapi/privacy.html).
+**Short version: Kaapi doesn't collect anything.** Your voice and your text stay on your computer. The same text is on the [website's privacy page](https://imlava.github.io/kaapi/privacy.html).
 
 # What stays on your computer
 

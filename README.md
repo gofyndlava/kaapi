@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gofyndlava.github.io/kaapi"><img src="site/og.png" alt="A yellow railway station name board reading Kaapi in Kannada, Telugu, Tamil and English" width="720"></a>
+  <a href="https://imlava.github.io/kaapi"><img src="site/og.png" alt="A yellow railway station name board reading Kaapi in Kannada, Telugu, Tamil and English" width="720"></a>
 </p>
 
 <h3 align="center">Speak in your language. Kaapi types it for you.</h3>
@@ -10,21 +10,21 @@
 </p>
 
 <p align="center">
-  <a href="https://gofyndlava.github.io/kaapi"><b>Download</b></a> ·
+  <a href="https://imlava.github.io/kaapi"><b>Download</b></a> ·
   <a href="docs/start/first-dictation.md">Get started</a> ·
   <a href="docs/index.md">Documentation</a> ·
   <a href="docs/project/roadmap.md">Roadmap</a> ·
-  <a href="https://github.com/gofyndlava/kaapi/issues/new/choose">Report a problem</a>
+  <a href="https://github.com/imlava/kaapi/issues/new/choose">Report a problem</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/gofyndlava/kaapi/actions/workflows/ci.yml"><img src="https://github.com/gofyndlava/kaapi/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="https://github.com/gofyndlava/kaapi/releases"><img src="https://img.shields.io/github/v/release/gofyndlava/kaapi?label=release&color=F5C400" alt="Latest release"></a>
+  <a href="https://github.com/imlava/kaapi/actions/workflows/ci.yml"><img src="https://github.com/imlava/kaapi/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/imlava/kaapi/releases"><img src="https://img.shields.io/github/v/release/imlava/kaapi?label=release&color=F5C400" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-black" alt="GPL-3.0 licence"></a>
 </p>
 
 > [!NOTE]
-> **Free, and new.** Installers aren't signed by Apple or Microsoft yet, so your computer warns you the first time. The install guides show the one extra click. Please [tell us](https://github.com/gofyndlava/kaapi/issues/new/choose) when something breaks or a word comes out wrong.
+> **Free, and new.** Installers aren't signed by Apple or Microsoft yet, so your computer warns you the first time. The install guides show the one extra click. Please [tell us](https://github.com/imlava/kaapi/issues/new/choose) when something breaks or a word comes out wrong.
 
 ## What it does
 
@@ -49,7 +49,7 @@ flowchart LR
 | Windows 10 / 11 | `Kaapi_x.y.z_x64-setup.exe` or `.msi` | [Windows](docs/start/install-windows.md) |
 | Linux | `.AppImage`, `.deb`, `.rpm` | [Linux](docs/start/install-linux.md) |
 
-Get them from the [website](https://gofyndlava.github.io/kaapi) or the [releases page](https://github.com/gofyndlava/kaapi/releases). Then try [your first dictation](docs/start/first-dictation.md).
+Get them from the [website](https://imlava.github.io/kaapi) or the [releases page](https://github.com/imlava/kaapi/releases). Then try [your first dictation](docs/start/first-dictation.md).
 
 ## Languages
 
@@ -75,7 +75,7 @@ The [`docs/`](docs/index.md) folder is an [Open Knowledge Format](https://github
 ## Build from source
 
 ```bash
-git clone https://github.com/gofyndlava/kaapi.git && cd kaapi
+git clone https://github.com/imlava/kaapi.git && cd kaapi
 bash scripts/macos-local-signing.sh   # macOS only, once: keeps permissions across rebuilds
 bash scripts/build-local.sh           # fetches the model, builds and bundles
 ```

@@ -15,7 +15,7 @@ generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }
 
 # Steps
 
-1. **Download** `Kaapi_x.y.z_universal.dmg` from the [website](https://gofyndlava.github.io/kaapi/#download). The one file works on Macs with an Apple chip and with Intel.
+1. **Download** `Kaapi_x.y.z_universal.dmg` from the [website](https://imlava.github.io/kaapi/#download). The one file works on Macs with an Apple chip and with Intel.
 2. **Open the .dmg** and drag **Kaapi** onto **Applications**.
 3. **First launch.** Because Kaapi isn't notarized by Apple yet, double-clicking shows *"Kaapi can't be opened"*. Instead:
    - In Applications, hold **Control** and click Kaapi → **Open** → **Open**.

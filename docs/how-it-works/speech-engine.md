@@ -26,14 +26,16 @@ tinyasr is a small, CPU-only speech recogniser written in Rust with a C API.[^ti
 | Languages per recognition | Exactly one, chosen by code (`kn`, `te`, …) |
 | Threads | `min(CPU cores, 4)` |
 | Speed (measured) | ~0.2 s for 5 s of speech on 4 cores, about 25× real time |
-| Model size on disk | 30 to 37 MB per pack |
+| Model size on disk | 30 to 37 MB per pack (43 MB unpacked) |
+| Memory (measured, Kannada pack) | 55 MB loaded; 75 MB right after an 11 s clip; about 25 MB with the model freed |
+| Load time (measured) | 0.15 to 0.3 s |
 
 # Pipeline
 
 ```mermaid
 flowchart LR
-    MIC[Mic audio<br/>any rate, any channels] --> DM[Downmix to mono]
-    DM --> RS[Windowed-sinc resample<br/>to 16 kHz]
+    MIC[Mic audio<br/>any rate, any channels] --> DM[Downmix to mono<br/>as it arrives]
+    DM --> RS[Windowed-sinc resample<br/>to 16 kHz, precomputed weights]
     RS --> CH[Push in 5 s chunks]
     CH --> TA[tinyasr Transcription]
     TA --> W[Words with join hints]
@@ -43,6 +45,18 @@ flowchart LR
 ```
 
 The `clean` step exists because tinyasr sometimes ends a sentence with an unpaired `'`; Kaapi strips it so pasted text looks right.
+
+# Keeping it light
+
+Kaapi is meant to sit in the menu bar all day without being noticed.
+
+| What | How |
+|---|---|
+| Model only when needed | Not loaded at startup. Loading starts when you press the shortcut, while you are still talking, and the model is freed after 2 minutes without use (kept during a meeting). |
+| Memory handed back | After each transcription and each unload, `kaapi_core::mem::release_free_memory` returns freed pages to the OS (`malloc_zone_pressure_relief` on macOS, `HeapCompact` on Windows, `malloc_trim` on Linux). Without it the process kept looking 40 to 90 MB bigger. |
+| Recording at 16 kHz mono | The microphone is converted as it arrives: 64 KB per second of speech, capped at 5 minutes (19 MB), instead of keeping the device's 48 kHz stereo (six times more). |
+| Cheap resampling | Filter weights are computed once per rate pair, so the audio thread only multiplies and adds: 60 s of 48 kHz audio in about 50 ms, 17 times faster than computing them per sample. |
+| No idle window | The settings window is created when opened and destroyed when closed. |
 
 # Finding a model pack
 

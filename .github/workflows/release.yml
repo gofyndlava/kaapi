@@ -78,16 +78,34 @@ jobs:
       # macOS: with the APPLE_* secrets set the app is signed with a Developer ID certificate and notarized, so it
       # opens without warnings and macOS keeps its permissions across updates. Without them the build is ad-hoc signed
       # (works, but users must right-click > Open the first time). See docs/build/code-signing.md.
+      # Only secrets that exist are passed on: an unset secret arrives as an EMPTY variable, and Tauri then tries to
+      # import an empty certificate ("SecKeychainItemImport: Unable to decode the provided data").
+      - name: Apple signing settings (only those that are configured)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          S_APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          S_APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          S_APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          S_APPLE_ID: ${{ secrets.APPLE_ID }}
+          S_APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          S_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            s="S_$v"; val="${!s}"
+            [ -n "$val" ] || continue
+            { echo "$v<<KAAPI_EOF"; echo "$val"; echo "KAAPI_EOF"; } >> "$GITHUB_ENV"
+            echo "using $v"
+          done
+          if [ -z "$S_APPLE_CERTIFICATE" ]; then
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+            echo "No Apple certificate configured: ad-hoc signing"
+          fi
+
       - name: Build and upload installers
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY || '-' }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           tauriScript: cargo tauri
           projectPath: .
@@ -99,16 +117,16 @@ jobs:
             ### Which file do I need?
             | Your computer | File | Guide |
             |---|---|---|
-            | Mac (Apple chip or Intel), macOS 13 or newer | `*_universal.dmg` | [Install on macOS](https://github.com/gofyndlava/kaapi/blob/main/docs/start/install-macos.md) |
-            | Windows 10 / 11 | `*_x64-setup.exe` (or `.msi`) | [Install on Windows](https://github.com/gofyndlava/kaapi/blob/main/docs/start/install-windows.md) |
-            | Linux | `.AppImage`, `.deb` or `.rpm` | [Install on Linux](https://github.com/gofyndlava/kaapi/blob/main/docs/start/install-linux.md) |
+            | Mac (Apple chip or Intel), macOS 13 or newer | `*_universal.dmg` | [Install on macOS](https://github.com/imlava/kaapi/blob/main/docs/start/install-macos.md) |
+            | Windows 10 / 11 | `*_x64-setup.exe` (or `.msi`) | [Install on Windows](https://github.com/imlava/kaapi/blob/main/docs/start/install-windows.md) |
+            | Linux | `.AppImage`, `.deb` or `.rpm` | [Install on Linux](https://github.com/imlava/kaapi/blob/main/docs/start/install-linux.md) |
 
             **First launch:** the installers aren't signed by Apple or Microsoft yet. On a Mac, Control-click Kaapi → Open the first time. On Windows, choose More info → Run anyway.
 
             ### What's new
-            See the [changelog](https://github.com/gofyndlava/kaapi/blob/main/CHANGELOG.md).
+            See the [changelog](https://github.com/imlava/kaapi/blob/main/CHANGELOG.md).
 
-            Something wrong? [Report it](https://github.com/gofyndlava/kaapi/issues/new/choose). Wrong words in your language are the most useful reports.
+            Something wrong? [Report it](https://github.com/imlava/kaapi/issues/new/choose). Wrong words in your language are the most useful reports.
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}

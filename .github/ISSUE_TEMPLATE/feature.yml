@@ -5,7 +5,7 @@ labels: [idea]
 body:
   - type: markdown
     attributes:
-      value: "See what's planned on the [roadmap](https://github.com/gofyndlava/kaapi/blob/main/docs/project/roadmap.md)."
+      value: "See what's planned on the [roadmap](https://github.com/imlava/kaapi/blob/main/docs/project/roadmap.md)."
   - type: textarea
     id: problem
     attributes:

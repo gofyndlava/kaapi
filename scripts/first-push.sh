@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# One-time: put this folder on GitHub as gofyndlava/kaapi (main branch).
+# One-time: put this folder on GitHub as imlava/kaapi (main branch).
 # Pushing to main starts CI and publishes the website through GitHub Pages.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-REMOTE="https://github.com/gofyndlava/kaapi.git"
+REMOTE="https://github.com/imlava/kaapi.git"
 
 if ! git config user.name >/dev/null || ! git config user.email >/dev/null; then
   echo "Set your git name and email first, for example:"
@@ -22,5 +22,5 @@ git branch -M main
 git remote get-url origin >/dev/null 2>&1 && git remote set-url origin "$REMOTE" || git remote add origin "$REMOTE"
 git push -u origin main
 echo
-echo "Pushed. Website: https://gofyndlava.github.io/kaapi (live in a minute or two)"
-echo "Actions:  https://github.com/gofyndlava/kaapi/actions"
+echo "Pushed. Website: https://imlava.github.io/kaapi (live in a minute or two)"
+echo "Actions:  https://github.com/imlava/kaapi/actions"

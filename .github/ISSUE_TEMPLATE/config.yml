@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Read the troubleshooting guide first
-    url: https://github.com/gofyndlava/kaapi/blob/main/docs/help/troubleshooting.md
+    url: https://github.com/imlava/kaapi/blob/main/docs/help/troubleshooting.md
     about: Most problems (no paste, no sound, shortcut does nothing) have a two-minute fix.
   - name: Report a security problem privately
-    url: https://github.com/gofyndlava/kaapi/security/advisories/new
+    url: https://github.com/imlava/kaapi/security/advisories/new
     about: Please don't post security problems publicly.

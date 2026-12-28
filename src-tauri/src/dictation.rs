@@ -18,6 +18,10 @@ use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
 const OVERLAY_W: f64 = 360.0;
 
+/// Free the speech model (about 55 MB) after this long without use. It reloads in 0.2–0.3 s, and loading starts
+/// the moment the shortcut is pressed, while you are still talking, so the next dictation is not slower.
+const IDLE_UNLOAD_SECS: u64 = 120;
+
 #[derive(Serialize, Clone)]
 struct OverlayMsg {
     kind: &'static str,
@@ -38,13 +42,33 @@ pub struct Dictation {
     overlay_gen: AtomicU64,
     started: Instant,
     downloading: Mutex<Vec<String>>,
+    /// Seconds since `started` when the model was last used.
+    last_used: AtomicU64,
+    /// Set while a meeting records: keep the model loaded through quiet stretches.
+    pinned: AtomicBool,
 }
 
+/// Open the settings window, creating it if needed. It is created on demand and destroyed when closed, so
+/// while Kaapi waits in the menu bar / tray no web view is held in memory for it.
 pub fn show_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
         let _ = w.show();
         let _ = w.set_focus();
+        return;
+    }
+    let built = tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("index.html".into()))
+        .title("Kaapi")
+        .inner_size(620.0, 780.0)
+        .min_inner_size(540.0, 600.0)
+        .center()
+        .focused(true)
+        .build();
+    match built {
+        Ok(w) => {
+            let _ = w.set_focus();
+        }
+        Err(e) => log::error!("cannot open the Kaapi window: {e}"),
     }
 }
 
@@ -77,6 +101,8 @@ impl Dictation {
             overlay_gen: AtomicU64::new(0),
             started: Instant::now(),
             downloading: Mutex::new(Vec::new()),
+            last_used: AtomicU64::new(0),
+            pinned: AtomicBool::new(false),
         }))
     }
 
@@ -213,10 +239,17 @@ impl Dictation {
         });
     }
 
+    fn touch(&self) {
+        self.last_used.store(self.started.elapsed().as_secs(), SeqCst);
+    }
+
     fn ensure_engine(&self, pack: &str) -> Result<(), String> {
+        self.touch();
         let mut guard = self.engine.lock().unwrap();
         if guard.as_ref().map(|e| e.pack()) != Some(pack) {
-            *guard = None; // free the old pack first
+            if guard.take().is_some() {
+                kaapi_core::mem::release_free_memory(); // free the old pack before loading the new one
+            }
             let started = Instant::now();
             *guard = Some(Engine::load(&self.models, pack).map_err(|e| e.to_string())?);
             log::info!("loaded model pack {pack} in {:.2}s", started.elapsed().as_secs_f32());
@@ -236,9 +269,41 @@ impl Dictation {
         });
     }
 
-    /// Load the current language's model at startup / on language change so the first dictation is instant.
-    pub fn preload(self: &Arc<Self>) {
-        self.load_engine_in_background(self.language().pack);
+    /// Free the speech model now (language changed, or idle). The next dictation loads it again.
+    pub fn unload_engine(&self) {
+        let freed = self.engine.lock().map(|mut g| g.take().is_some()).unwrap_or(false);
+        if freed {
+            kaapi_core::mem::release_free_memory();
+            log::info!("speech model unloaded");
+        }
+    }
+
+    /// Keep the model loaded (meetings) or let it be freed when idle again.
+    pub fn pin_engine(&self, on: bool) {
+        self.pinned.store(on, SeqCst);
+        self.touch();
+    }
+
+    /// Background check, every 15 s: free the model once it has been idle for [`IDLE_UNLOAD_SECS`].
+    pub fn start_idle_unloader(self: &Arc<Self>) {
+        let weak = Arc::downgrade(self);
+        let _ = std::thread::Builder::new().name("kaapi-idle".into()).spawn(move || loop {
+            std::thread::sleep(Duration::from_secs(15));
+            let Some(me) = weak.upgrade() else { return };
+            let idle = me.started.elapsed().as_secs().saturating_sub(me.last_used.load(SeqCst));
+            if idle < IDLE_UNLOAD_SECS || me.busy.load(SeqCst) || me.pinned.load(SeqCst) {
+                continue;
+            }
+            // never wait on a transcription that holds the model
+            let freed = match me.engine.try_lock() {
+                Ok(mut g) => g.take().is_some(),
+                Err(_) => false,
+            };
+            if freed {
+                kaapi_core::mem::release_free_memory();
+                log::info!("speech model unloaded after {idle} s idle");
+            }
+        });
     }
 
     /// Transcribe audio in a given language (used by meetings). Loads that language's pack if needed.
@@ -246,7 +311,9 @@ impl Dictation {
         self.ensure_engine(lang.pack)?;
         let guard = self.engine.lock().unwrap();
         let engine = guard.as_ref().ok_or("model not loaded")?;
-        Ok(engine.transcribe(pcm, lang.code).map_err(|e| e.to_string())?.text)
+        let text = engine.transcribe(pcm, lang.code).map_err(|e| e.to_string())?.text;
+        self.touch();
+        Ok(text)
     }
 
     fn transcribe(&self, pcm: &[f32]) -> Result<(String, &'static Language), String> {
@@ -255,6 +322,7 @@ impl Dictation {
         let guard = self.engine.lock().unwrap();
         let engine = guard.as_ref().ok_or("model not loaded")?;
         let t = engine.transcribe(pcm, lang.code).map_err(|e| e.to_string())?;
+        self.touch();
         log::info!("transcribed {:.1}s of {} in {:.2}s ({} chars)", t.audio_secs, lang.code, t.elapsed_secs, t.text.chars().count());
         Ok((t.text, lang))
     }
@@ -313,9 +381,6 @@ impl Dictation {
             match result {
                 Ok(_) => {
                     let _ = me.app.emit("pack-installed", pack);
-                    if me.language().pack == pack {
-                        me.preload();
-                    }
                 }
                 Err(e) => {
                     log::error!("download of {pack} failed: {e}");

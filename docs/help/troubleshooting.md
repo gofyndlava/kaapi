@@ -8,7 +8,7 @@ x-kaapi-audience: users
 generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }
 ---
 
-Find your symptom, try the fixes in order, and stop when it works. Still stuck? [Open an issue](https://github.com/gofyndlava/kaapi/issues/new/choose) with your OS, Kaapi version and the last lines of the [log file](../start/settings-and-shortcuts.md#where-kaapi-keeps-things).
+Find your symptom, try the fixes in order, and stop when it works. Still stuck? [Open an issue](https://github.com/imlava/kaapi/issues/new/choose) with your OS, Kaapi version and the last lines of the [log file](../start/settings-and-shortcuts.md#where-kaapi-keeps-things).
 
 ```mermaid
 flowchart TD
@@ -57,7 +57,7 @@ This often happens after installing a new version of an unsigned build. [Why tha
 - **Check the language.** Kaapi recognises only the language selected in settings.
 - **Speak in one language.** Mixed English and Kannada/Telugu/Tamil sentences aren't handled well yet.
 - **Reduce noise.** Fans, traffic and music hurt. A headset mic helps a lot.
-- **Report it.** Use the [wrong words report](https://github.com/gofyndlava/kaapi/issues/new?template=wrong-words.yml): what you said and what came out. These reports are the most useful thing you can send.
+- **Report it.** Use the [wrong words report](https://github.com/imlava/kaapi/issues/new?template=wrong-words.yml): what you said and what came out. These reports are the most useful thing you can send.
 
 # A language download fails
 

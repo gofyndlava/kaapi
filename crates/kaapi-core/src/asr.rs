@@ -14,7 +14,8 @@ pub struct Transcript {
     pub elapsed_secs: f32,
 }
 
-/// A loaded model pack. Loading takes a moment (and ~45 MB RAM); keep one around.
+/// A loaded model pack: about 55 MB of RAM, loaded in 0.2–0.3 s. The app loads it when you start speaking and
+/// frees it after a few idle minutes.
 pub struct Engine {
     models: Models,
     pack: String,
@@ -67,6 +68,9 @@ impl Engine {
         }
         t.finish();
         drain(&mut t, &mut text);
+        drop(t);
+        // the pass's scratch buffers are freed now; hand the pages back so the app shrinks to its idle size
+        crate::mem::release_free_memory();
 
         Ok(Transcript {
             text: clean(&text),

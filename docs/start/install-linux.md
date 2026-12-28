@@ -16,7 +16,7 @@ generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }
 | `.deb` | Ubuntu, Debian, Mint, Pop!_OS | `sudo apt install ./Kaapi_*_amd64.deb` |
 | `.rpm` | Fedora, openSUSE | `sudo dnf install ./Kaapi-*.x86_64.rpm` |
 
-All are 64 bit x86. Download them from the [website](https://gofyndlava.github.io/kaapi/#download).
+All are 64 bit x86. Download them from the [website](https://imlava.github.io/kaapi/#download).
 
 # X11 or Wayland?
 

@@ -15,7 +15,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
-REPO = "gofyndlava/kaapi"          # GitHub owner/repo
+REPO = "imlava/kaapi"          # GitHub owner/repo
 OWNER, NAME = REPO.split("/")
 GH = f"https://github.com/{REPO}"
 SITE = f"https://{OWNER}.github.io/{NAME}"

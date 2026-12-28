@@ -96,7 +96,7 @@ fn save_settings(d: Dict, app: AppHandle, settings: Settings) -> Result<AppState
         }
     }
     if settings.language != old.language {
-        d.preload();
+        d.unload_engine(); // the new language's model loads on the next dictation
     }
     Ok(build_state(&d, &app))
 }
@@ -317,7 +317,9 @@ pub fn run() {
             create_overlay(&handle)?;
             setup_tray(&handle)?;
             dict.apply_shortcut();
-            dict.preload();
+            // The speech model is NOT loaded at startup: it loads when you start talking and is freed when idle,
+            // so Kaapi waiting in the menu bar doesn't hold its 55 MB.
+            dict.start_idle_unloader();
 
             // Show the window on first run or whenever something needs the user's attention.
             let s = dict.settings();
@@ -331,11 +333,11 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            // Closing the settings window keeps Kaapi running in the tray / menu bar.
-            if let WindowEvent::CloseRequested { api, .. } = event {
+            // Closing the settings window destroys it (freeing its web view); Kaapi keeps running in the tray /
+            // menu bar and opens a fresh window next time.
+            if let WindowEvent::Destroyed = event {
                 if window.label() == "main" {
-                    api.prevent_close();
-                    let _ = window.hide();
+                    kaapi_core::mem::release_free_memory();
                 }
             }
         })
@@ -363,10 +365,12 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building Kaapi");
 
-    app.run(|_app, _event| {
+    app.run(|_app, event| match event {
+        // Closing the last window must not quit: Kaapi lives in the tray. Only "Quit Kaapi" (an explicit exit code)
+        // ends the app.
+        tauri::RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
         #[cfg(target_os = "macos")]
-        if let tauri::RunEvent::Reopen { .. } = _event {
-            show_main(_app);
-        }
+        tauri::RunEvent::Reopen { .. } => show_main(_app),
+        _ => {}
     });
 }

@@ -3,7 +3,7 @@ type: Guide
 title: The website
 description: How the download site is built, themed and deployed to GitHub Pages.
 tags: [website, contributors]
-resource: https://gofyndlava.github.io/kaapi
+resource: https://imlava.github.io/kaapi
 status: stable
 x-kaapi-audience: contributors
 generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }
@@ -17,7 +17,7 @@ flowchart LR
     FONTS[Anek fonts<br/>Ek Type, SIL OFL] --> BUILD
     BUILD --> OUT["site/index.html, privacy.html, 404.html<br/>favicon.svg, apple-touch-icon.png, og.png"]
     OUT --> PAGES[pages.yml → GitHub Pages]
-    PAGES --> LIVE[gofyndlava.github.io/kaapi]
+    PAGES --> LIVE[imlava.github.io/kaapi]
     API[(GitHub releases API)] -. "visitor's browser" .-> LIVE
 ```
 

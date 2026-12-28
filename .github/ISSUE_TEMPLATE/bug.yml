@@ -5,7 +5,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: "Thanks for taking the time. The [troubleshooting guide](https://github.com/gofyndlava/kaapi/blob/main/docs/help/troubleshooting.md) fixes most common problems in a couple of minutes."
+      value: "Thanks for taking the time. The [troubleshooting guide](https://github.com/imlava/kaapi/blob/main/docs/help/troubleshooting.md) fixes most common problems in a couple of minutes."
   - type: textarea
     id: what
     attributes:

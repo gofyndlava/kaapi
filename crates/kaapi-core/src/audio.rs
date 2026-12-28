@@ -13,47 +13,131 @@ pub fn downmix(interleaved: &[f32], channels: u16) -> Vec<f32> {
     interleaved.chunks_exact(ch).map(|f| f.iter().sum::<f32>() / ch as f32).collect()
 }
 
+/// Windowed-sinc filter for one conversion `from` → `to`.
+///
+/// Output sample `i` sits at input position `i * from / to`. That position's fractional part takes only
+/// `to / gcd(from, to)` different values (one for 48 → 16 kHz, 160 for 44.1 → 16 kHz), so the filter weights are
+/// computed once per phase and then only multiplied: no `sin` / `cos` per sample in the audio thread.
+#[derive(Debug, Clone)]
+struct Kernel {
+    from: u64,
+    to: u64,
+    half: i64,           // window half-width in input samples
+    phases: u64,         // distinct fractional positions
+    taps: usize,         // 2 * half + 1 weights per phase
+    table: Vec<f32>,     // phases * taps weights; empty = compute directly (odd rates)
+}
+
+const MAX_TABLE: u64 = 4096; // phases; above this (exotic rates) weights are computed on the fly
+
+fn gcd(a: u64, b: u64) -> u64 {
+    if b == 0 { a } else { gcd(b, a % b) }
+}
+
+impl Kernel {
+    fn new(from: u32, to: u32) -> Kernel {
+        let (from, to) = (from.max(1) as u64, to.max(1) as u64);
+        let cutoff = (to as f64 / from as f64).min(1.0) * 0.97;
+        let half = (12.0 / cutoff).ceil() as i64;
+        let phases = to / gcd(from, to);
+        let taps = 2 * half as usize + 1;
+        let mut k = Kernel { from, to, half, phases, taps, table: Vec::new() };
+        if phases <= MAX_TABLE {
+            let mut table = Vec::with_capacity(phases as usize * taps);
+            for p in 0..phases {
+                let frac = p as f64 / phases as f64;
+                for t in 0..taps {
+                    table.push(k.weight(t as f64 - half as f64 - frac) as f32);
+                }
+            }
+            k.table = table;
+        }
+        k
+    }
+
+    fn cutoff(&self) -> f64 {
+        (self.to as f64 / self.from as f64).min(1.0) * 0.97
+    }
+
+    /// Weight of an input sample `x` samples away from the output position (0 outside the window).
+    fn weight(&self, x: f64) -> f64 {
+        let half = self.half as f64;
+        if x.abs() > half {
+            return 0.0;
+        }
+        let c = self.cutoff();
+        let arg = PI * c * x;
+        let sinc = if arg.abs() < 1e-12 { 1.0 } else { arg.sin() / arg };
+        c * sinc * 0.5 * (1.0 + (PI * x / half).cos())
+    }
+
+    /// Input index of the first tap and the phase of output sample `i`.
+    fn position(&self, i: u64) -> (i64, u64) {
+        let num = i * self.from; // exact: no floating-point drift on long recordings
+        let base = (num / self.to) as i64;
+        let phase = (num % self.to) * self.phases / self.to;
+        (base - self.half, phase)
+    }
+
+    /// Output sample `i` from the input samples `[buf_start, end)`, held in `buf`. Taps outside are skipped and
+    /// the rest renormalised, so the DC gain stays exactly 1 at the edges.
+    fn sample(&self, i: u64, buf: &[f32], buf_start: u64, end: u64) -> f32 {
+        let (first, phase) = self.position(i);
+        let lo = first.max(buf_start as i64);
+        let hi = (first + self.taps as i64 - 1).min(end as i64 - 1);
+        let (mut acc, mut norm) = (0.0f32, 0.0f32);
+        if self.table.is_empty() {
+            let center = i as f64 * self.from as f64 / self.to as f64;
+            for j in lo..=hi {
+                let w = self.weight(j as f64 - center) as f32;
+                acc += buf[(j - buf_start as i64) as usize] * w;
+                norm += w;
+            }
+        } else {
+            let row = &self.table[phase as usize * self.taps..][..self.taps];
+            for j in lo..=hi {
+                let w = row[(j - first) as usize];
+                acc += buf[(j - buf_start as i64) as usize] * w;
+                norm += w;
+            }
+        }
+        if norm.abs() > 1e-9 {
+            acc / norm
+        } else {
+            0.0
+        }
+    }
+
+    /// Number of output samples for `n` input samples.
+    fn out_len(&self, n: u64) -> u64 {
+        n * self.to / self.from
+    }
+
+    /// Last input index output sample `i` reads (exclusive end of its window).
+    fn needs(&self, i: u64) -> u64 {
+        let (first, _) = self.position(i);
+        (first + self.taps as i64).max(0) as u64
+    }
+}
+
 /// Band-limited (windowed-sinc) resampler. Low-passes below the lower of the two Nyquist rates, so
 /// downsampling 44.1/48 kHz microphone audio to 16 kHz does not alias.
 pub fn resample(input: &[f32], from: u32, to: u32) -> Vec<f32> {
     if from == to || input.is_empty() || from == 0 || to == 0 {
         return input.to_vec();
     }
-    let ratio = from as f64 / to as f64; // input samples per output sample
-    let cutoff = (1.0 / ratio).min(1.0) * 0.97; // fraction of input Nyquist... in input-sample units (cycles/sample *2)
-    let half = (12.0 / cutoff).ceil(); // window half-width in input samples
-    let n_out = (input.len() as f64 / ratio).floor() as usize;
-    let mut out = Vec::with_capacity(n_out);
-    for i in 0..n_out {
-        let center = i as f64 * ratio;
-        let lo = (center - half).ceil().max(0.0) as usize;
-        let hi = ((center + half).floor() as usize).min(input.len() - 1);
-        let mut acc = 0.0f64;
-        let mut norm = 0.0f64;
-        for (j, &s) in input.iter().enumerate().take(hi + 1).skip(lo) {
-            let x = j as f64 - center;
-            let arg = PI * cutoff * x;
-            let sinc = if arg.abs() < 1e-12 { 1.0 } else { arg.sin() / arg };
-            let win = 0.5 * (1.0 + (PI * x / half).cos());
-            let w = cutoff * sinc * win;
-            acc += s as f64 * w;
-            norm += w;
-        }
-        // normalise the kernel so DC gain is exactly 1 even at the signal edges
-        out.push(if norm.abs() > 1e-9 { (acc / norm) as f32 } else { 0.0 });
-    }
-    out
+    let k = Kernel::new(from, to);
+    let end = input.len() as u64;
+    (0..k.out_len(end)).map(|i| k.sample(i, input, 0, end)).collect()
 }
 
 /// The same windowed-sinc resampler for live streams: feed blocks of any size, get output as soon as the
-/// filter window is complete. The concatenated output equals [`resample`] on the whole signal.
+/// filter window is complete. The concatenated output equals [`resample`] on the whole signal. Memory stays at
+/// one filter window, however long the stream runs.
 #[derive(Debug, Clone)]
 pub struct StreamResampler {
-    from: u32,
-    to: u32,
-    ratio: f64,
-    cutoff: f64,
-    half: f64,
+    passthrough: bool,
+    k: Kernel,
     buf: Vec<f32>,
     buf_start: u64, // global index of buf[0]
     next_out: u64,
@@ -61,70 +145,82 @@ pub struct StreamResampler {
 
 impl StreamResampler {
     pub fn new(from: u32, to: u32) -> Self {
-        let ratio = from.max(1) as f64 / to.max(1) as f64;
-        let cutoff = (1.0 / ratio).min(1.0) * 0.97;
-        StreamResampler { from, to, ratio, cutoff, half: (12.0 / cutoff).ceil(), buf: Vec::new(), buf_start: 0, next_out: 0 }
+        StreamResampler { passthrough: from == to || from == 0 || to == 0, k: Kernel::new(from, to), buf: Vec::new(), buf_start: 0, next_out: 0 }
     }
 
-    fn passthrough(&self) -> bool {
-        self.from == self.to || self.from == 0 || self.to == 0
-    }
-
-    fn sample(&self, center: f64, end: u64) -> f32 {
-        let lo = (center - self.half).ceil().max(0.0) as u64;
-        let hi = ((center + self.half).floor() as u64).min(end - 1);
-        let (mut acc, mut norm) = (0.0f64, 0.0f64);
-        for j in lo.max(self.buf_start)..=hi {
-            let x = j as f64 - center;
-            let arg = PI * self.cutoff * x;
-            let sinc = if arg.abs() < 1e-12 { 1.0 } else { arg.sin() / arg };
-            let w = self.cutoff * sinc * 0.5 * (1.0 + (PI * x / self.half).cos());
-            acc += self.buf[(j - self.buf_start) as usize] as f64 * w;
-            norm += w;
+    /// Feed a block; appends every output sample whose filter window is now complete to `out`.
+    pub fn process_into(&mut self, input: &[f32], out: &mut Vec<f32>) {
+        if self.passthrough {
+            out.extend_from_slice(input);
+            return;
         }
-        if norm.abs() > 1e-9 {
-            (acc / norm) as f32
-        } else {
-            0.0
+        self.buf.extend_from_slice(input);
+        let end = self.buf_start + self.buf.len() as u64;
+        while self.k.needs(self.next_out) <= end {
+            out.push(self.k.sample(self.next_out, &self.buf, self.buf_start, end));
+            self.next_out += 1;
         }
+        // drop input no future output can reach
+        let (first, _) = self.k.position(self.next_out);
+        let keep_from = (first.max(0) as u64).max(self.buf_start);
+        let drop = ((keep_from - self.buf_start) as usize).min(self.buf.len());
+        self.buf.drain(..drop);
+        self.buf_start += drop as u64;
     }
 
     /// Feed a block; returns every output sample whose filter window is now complete.
     pub fn process(&mut self, input: &[f32]) -> Vec<f32> {
-        if self.passthrough() {
-            return input.to_vec();
-        }
-        self.buf.extend_from_slice(input);
-        let end = self.buf_start + self.buf.len() as u64;
         let mut out = Vec::new();
-        loop {
-            let center = self.next_out as f64 * self.ratio;
-            if center + self.half >= end as f64 {
-                break;
-            }
-            out.push(self.sample(center, end));
-            self.next_out += 1;
-        }
-        let keep_from = ((self.next_out as f64 * self.ratio - self.half).ceil().max(0.0) as u64).max(self.buf_start);
-        let drop = (keep_from - self.buf_start) as usize;
-        self.buf.drain(..drop.min(self.buf.len()));
-        self.buf_start += drop as u64;
+        self.process_into(input, &mut out);
         out
     }
 
     /// End of stream: the remaining samples, with the window clipped at the end like [`resample`].
     pub fn flush(&mut self) -> Vec<f32> {
-        if self.passthrough() {
+        if self.passthrough {
             return Vec::new();
         }
         let end = self.buf_start + self.buf.len() as u64;
-        let n_total = (end as f64 / self.ratio).floor() as u64;
+        let n_total = self.k.out_len(end);
         let mut out = Vec::new();
-        while self.next_out < n_total && end > 0 {
-            out.push(self.sample(self.next_out as f64 * self.ratio, end));
+        while self.next_out < n_total {
+            out.push(self.k.sample(self.next_out, &self.buf, self.buf_start, end));
             self.next_out += 1;
         }
         out
+    }
+}
+
+/// Turns interleaved device audio of any format into mono 16 kHz as it arrives, without allocating per block.
+#[derive(Debug, Clone)]
+pub struct MonoConverter {
+    channels: usize,
+    rs: StreamResampler,
+    mono: Vec<f32>,
+}
+
+impl MonoConverter {
+    pub fn new(rate: u32, channels: u16) -> Self {
+        MonoConverter { channels: channels.max(1) as usize, rs: StreamResampler::new(rate, TARGET_RATE), mono: Vec::new() }
+    }
+
+    /// Convert one block (`f` turns a device sample into f32) and append the 16 kHz result to `out`.
+    pub fn push<T: Copy>(&mut self, interleaved: &[T], f: impl Fn(T) -> f32, out: &mut Vec<f32>) {
+        self.mono.clear();
+        if self.channels == 1 {
+            self.mono.extend(interleaved.iter().map(|s| f(*s)));
+        } else {
+            let ch = self.channels as f32;
+            self.mono.extend(interleaved.chunks_exact(self.channels).map(|fr| fr.iter().map(|s| f(*s)).sum::<f32>() / ch));
+        }
+        let mono = std::mem::take(&mut self.mono);
+        self.rs.process_into(&mono, out);
+        self.mono = mono;
+    }
+
+    /// End of stream.
+    pub fn flush(&mut self, out: &mut Vec<f32>) {
+        out.extend(self.rs.flush());
     }
 }
 
@@ -215,6 +311,39 @@ mod tests {
     fn dc_gain_is_unity() {
         let y = resample(&vec![0.25f32; 4800], 48_000, 16_000);
         assert!(y.iter().all(|v| (v - 0.25).abs() < 1e-4));
+    }
+
+    #[test]
+    fn table_matches_direct_formula() {
+        // the precomputed table and the on-the-fly weights must agree
+        for (from, to) in [(48_000u32, 16_000u32), (44_100, 16_000), (22_050, 16_000), (8_000, 16_000)] {
+            let k = Kernel::new(from, to);
+            assert!(!k.table.is_empty());
+            let mut direct = k.clone();
+            direct.table.clear();
+            let sig: Vec<f32> = (0..9_000).map(|i| ((i as f32) * 0.013).sin()).collect();
+            for i in (0..k.out_len(9_000)).step_by(37) {
+                let a = k.sample(i, &sig, 0, 9_000);
+                let b = direct.sample(i, &sig, 0, 9_000);
+                assert!((a - b).abs() < 1e-5, "{from}->{to} i={i}: {a} vs {b}");
+            }
+        }
+    }
+
+    #[test]
+    fn mono_converter_matches_one_shot() {
+        let stereo: Vec<i16> = (0..96_000).map(|i| (((i / 2) as f32 * 0.02).sin() * 12_000.0) as i16).collect();
+        let f = |s: i16| s as f32 / 32_768.0;
+        let as_f32: Vec<f32> = stereo.iter().map(|s| f(*s)).collect();
+        let whole = to_mono_16k(&as_f32, 2, 48_000);
+        let mut c = MonoConverter::new(48_000, 2);
+        let mut out = Vec::new();
+        for block in stereo.chunks(882) {
+            c.push(block, f, &mut out);
+        }
+        c.flush(&mut out);
+        assert_eq!(out.len(), whole.len());
+        assert!(out.iter().zip(&whole).all(|(a, b)| (a - b).abs() < 1e-5));
     }
 
     #[test]

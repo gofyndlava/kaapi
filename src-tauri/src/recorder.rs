@@ -1,5 +1,8 @@
 //! Microphone capture on a dedicated thread (cpal streams are not `Send` on every platform, so the stream
 //! lives and dies on this thread; the rest of the app talks to it through channels).
+//!
+//! Audio is turned into 16 kHz mono *as it arrives*, so a recording costs 64 KB per second whatever the
+//! microphone delivers (a 48 kHz stereo device would otherwise need 384 KB per second, six times as much).
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, Sample, SampleFormat, SizedSample};
@@ -8,8 +11,9 @@ use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-/// Never keep more than this much audio (a forgotten recording must not eat all memory).
+/// Never keep more than this much audio (a forgotten recording must not eat all memory): 5 min = 19 MB.
 const MAX_SECONDS: usize = 300;
+const MAX_SAMPLES: usize = MAX_SECONDS * audio::TARGET_RATE as usize;
 
 type LevelFn = Arc<dyn Fn(f32) + Send + Sync>;
 
@@ -20,9 +24,7 @@ enum Cmd {
 
 struct Active {
     stream: cpal::Stream,
-    buf: Arc<Mutex<Vec<f32>>>,
-    rate: u32,
-    channels: u16,
+    buf: Arc<Mutex<Vec<f32>>>, // already 16 kHz mono
 }
 
 pub struct Recorder {
@@ -53,8 +55,8 @@ impl Recorder {
                         Cmd::Stop { reply } => {
                             let out = active.take().map(|a| {
                                 drop(a.stream); // stops capture
-                                let raw = a.buf.lock().map(|b| b.clone()).unwrap_or_default();
-                                audio::to_mono_16k(&raw, a.channels, a.rate)
+                                // hand the samples over without copying them
+                                a.buf.lock().map(|mut b| std::mem::take(&mut *b)).unwrap_or_default()
                             });
                             let _ = reply.send(out);
                         }
@@ -88,7 +90,8 @@ fn open(level: LevelFn) -> Result<Active, String> {
     let channels = supported.channels();
     let format = supported.sample_format();
     let config: cpal::StreamConfig = supported.into();
-    let buf = Arc::new(Mutex::new(Vec::<f32>::with_capacity(rate as usize * channels as usize * 8)));
+    // room for 10 s up front so short clips never reallocate inside the audio callback
+    let buf = Arc::new(Mutex::new(Vec::<f32>::with_capacity(audio::TARGET_RATE as usize * 10)));
 
     let stream = match format {
         SampleFormat::F32 => build::<f32>(&device, &config, buf.clone(), level, rate, channels),
@@ -100,7 +103,7 @@ fn open(level: LevelFn) -> Result<Active, String> {
     }
     .map_err(|e| format!("Cannot open the microphone: {e}"))?;
     stream.play().map_err(|e| format!("Cannot start the microphone: {e}"))?;
-    Ok(Active { stream, buf, rate, channels })
+    Ok(Active { stream, buf })
 }
 
 fn build<T>(
@@ -115,14 +118,16 @@ where
     T: SizedSample,
     f32: FromSample<T>,
 {
-    let cap = MAX_SECONDS * rate as usize * channels as usize;
+    let mut conv = audio::MonoConverter::new(rate, channels);
+    let mut block: Vec<f32> = Vec::with_capacity(4096); // reused: no allocation per callback
     let mut last_level = Instant::now();
     device.build_input_stream(
         config,
         move |data: &[T], _| {
-            let block: Vec<f32> = data.iter().map(|s| f32::from_sample(*s)).collect();
+            block.clear();
+            conv.push(data, |s| f32::from_sample(s), &mut block);
             if let Ok(mut b) = buf.lock() {
-                if b.len() + block.len() <= cap {
+                if b.len() + block.len() <= MAX_SAMPLES {
                     b.extend_from_slice(&block);
                 }
             }

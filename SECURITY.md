@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please **don't open a public issue** for security problems. Use GitHub's private reporting instead: [Report a vulnerability](https://github.com/gofyndlava/kaapi/security/advisories/new).
+Please **don't open a public issue** for security problems. Use GitHub's private reporting instead: [Report a vulnerability](https://github.com/imlava/kaapi/security/advisories/new).
 
 Include what you found, how to reproduce it, and which version and OS you used. We'll reply as soon as we can and credit you when the fix ships, unless you'd rather stay anonymous.
 
