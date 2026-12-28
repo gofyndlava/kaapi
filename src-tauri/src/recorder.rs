@@ -1,0 +1,137 @@
+//! Microphone capture on a dedicated thread (cpal streams are not `Send` on every platform, so the stream
+//! lives and dies on this thread; the rest of the app talks to it through channels).
+
+use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+use cpal::{FromSample, Sample, SampleFormat, SizedSample};
+use kaapi_core::audio;
+use std::sync::mpsc::{self, Sender};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+/// Never keep more than this much audio (a forgotten recording must not eat all memory).
+const MAX_SECONDS: usize = 300;
+
+type LevelFn = Arc<dyn Fn(f32) + Send + Sync>;
+
+enum Cmd {
+    Start { level: LevelFn, reply: Sender<Result<(), String>> },
+    Stop { reply: Sender<Option<Vec<f32>>> },
+}
+
+struct Active {
+    stream: cpal::Stream,
+    buf: Arc<Mutex<Vec<f32>>>,
+    rate: u32,
+    channels: u16,
+}
+
+pub struct Recorder {
+    tx: Sender<Cmd>,
+}
+
+impl Recorder {
+    pub fn new() -> Recorder {
+        let (tx, rx) = mpsc::channel::<Cmd>();
+        std::thread::Builder::new()
+            .name("kaapi-recorder".into())
+            .spawn(move || {
+                let mut active: Option<Active> = None;
+                while let Ok(cmd) = rx.recv() {
+                    match cmd {
+                        Cmd::Start { level, reply } => {
+                            active = None; // drop any previous stream first
+                            match open(level) {
+                                Ok(a) => {
+                                    active = Some(a);
+                                    let _ = reply.send(Ok(()));
+                                }
+                                Err(e) => {
+                                    let _ = reply.send(Err(e));
+                                }
+                            }
+                        }
+                        Cmd::Stop { reply } => {
+                            let out = active.take().map(|a| {
+                                drop(a.stream); // stops capture
+                                let raw = a.buf.lock().map(|b| b.clone()).unwrap_or_default();
+                                audio::to_mono_16k(&raw, a.channels, a.rate)
+                            });
+                            let _ = reply.send(out);
+                        }
+                    }
+                }
+            })
+            .expect("spawn recorder thread");
+        Recorder { tx }
+    }
+
+    /// Start capturing from the default microphone. `on_level` gets a 0..1 loudness ~20×/s.
+    pub fn start(&self, on_level: impl Fn(f32) + Send + Sync + 'static) -> Result<(), String> {
+        let (reply, rx) = mpsc::channel();
+        self.tx.send(Cmd::Start { level: Arc::new(on_level), reply }).map_err(|_| "recorder thread is gone".to_string())?;
+        rx.recv_timeout(Duration::from_secs(10)).map_err(|_| "microphone did not start in time".to_string())?
+    }
+
+    /// Stop and return the recording as mono 16 kHz samples (None if nothing was recording).
+    pub fn stop(&self) -> Option<Vec<f32>> {
+        let (reply, rx) = mpsc::channel();
+        self.tx.send(Cmd::Stop { reply }).ok()?;
+        rx.recv_timeout(Duration::from_secs(10)).ok().flatten()
+    }
+}
+
+fn open(level: LevelFn) -> Result<Active, String> {
+    let host = cpal::default_host();
+    let device = host.default_input_device().ok_or_else(|| "No microphone found".to_string())?;
+    let supported = device.default_input_config().map_err(|e| format!("Cannot read microphone settings: {e}"))?;
+    let rate = supported.sample_rate().0;
+    let channels = supported.channels();
+    let format = supported.sample_format();
+    let config: cpal::StreamConfig = supported.into();
+    let buf = Arc::new(Mutex::new(Vec::<f32>::with_capacity(rate as usize * channels as usize * 8)));
+
+    let stream = match format {
+        SampleFormat::F32 => build::<f32>(&device, &config, buf.clone(), level, rate, channels),
+        SampleFormat::I16 => build::<i16>(&device, &config, buf.clone(), level, rate, channels),
+        SampleFormat::U16 => build::<u16>(&device, &config, buf.clone(), level, rate, channels),
+        SampleFormat::I32 => build::<i32>(&device, &config, buf.clone(), level, rate, channels),
+        SampleFormat::F64 => build::<f64>(&device, &config, buf.clone(), level, rate, channels),
+        other => return Err(format!("Unsupported microphone sample format: {other:?}")),
+    }
+    .map_err(|e| format!("Cannot open the microphone: {e}"))?;
+    stream.play().map_err(|e| format!("Cannot start the microphone: {e}"))?;
+    Ok(Active { stream, buf, rate, channels })
+}
+
+fn build<T>(
+    device: &cpal::Device,
+    config: &cpal::StreamConfig,
+    buf: Arc<Mutex<Vec<f32>>>,
+    level: LevelFn,
+    rate: u32,
+    channels: u16,
+) -> Result<cpal::Stream, cpal::BuildStreamError>
+where
+    T: SizedSample,
+    f32: FromSample<T>,
+{
+    let cap = MAX_SECONDS * rate as usize * channels as usize;
+    let mut last_level = Instant::now();
+    device.build_input_stream(
+        config,
+        move |data: &[T], _| {
+            let block: Vec<f32> = data.iter().map(|s| f32::from_sample(*s)).collect();
+            if let Ok(mut b) = buf.lock() {
+                if b.len() + block.len() <= cap {
+                    b.extend_from_slice(&block);
+                }
+            }
+            if last_level.elapsed() >= Duration::from_millis(50) {
+                last_level = Instant::now();
+                level(audio::level(&block));
+            }
+        },
+        |e| log::error!("audio stream error: {e}"),
+        None,
+    )
+}

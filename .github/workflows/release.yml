@@ -1,0 +1,75 @@
+name: release
+# Push a tag like v0.1.0 to build installers for macOS (dmg), Windows (exe + msi) and Linux (AppImage, deb, rpm)
+# and attach them to a DRAFT GitHub release. Review it, then publish.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS (Apple Silicon), os: macos-latest,   args: '--target aarch64-apple-darwin', rust_targets: 'aarch64-apple-darwin' }
+          - { name: macOS (Intel),         os: macos-latest,   args: '--target x86_64-apple-darwin',  rust_targets: 'x86_64-apple-darwin' }
+          - { name: Linux,                 os: ubuntu-22.04,  args: '', rust_targets: '' }
+          - { name: Windows,               os: windows-latest, args: '', rust_targets: '' }
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.name }}
+
+      - name: Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libasound2-dev libx11-dev libxtst-dev libxrandr-dev libxkbcommon-dev libxkbcommon-x11-dev libssl-dev
+
+      - name: Bundle the Kannada / Telugu / Tamil / Malayalam model so Kaapi works offline on first launch
+        shell: bash
+        run: bash scripts/fetch-models.sh
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version '^2' --locked
+
+      # macOS: with the APPLE_* secrets set the app is signed with a Developer ID certificate and notarized, so it
+      # opens without warnings and macOS keeps its permissions across updates. Without them the build is ad-hoc signed
+      # (works, but users must right-click > Open the first time). See docs/SIGNING.md.
+      - name: Build and publish installers
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY || '-' }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          tauriScript: cargo tauri
+          projectPath: .
+          tagName: ${{ github.ref_name }}
+          releaseName: 'Kaapi ${{ github.ref_name }}'
+          releaseBody: |
+            ## Install
+            - **macOS**: download the `.dmg` for your Mac (`aarch64` = Apple Silicon M1–M5, `x64` = Intel), open it and drag Kaapi to Applications.
+            - **Windows**: run the `-setup.exe` (or the `.msi`).
+            - **Linux**: `.AppImage` (any distro), `.deb` (Debian/Ubuntu) or `.rpm` (Fedora).
+
+            First launch: allow Microphone (and, on macOS, Accessibility so Kaapi can paste). Everything runs offline.
+            See the README for details.
+          releaseDraft: true
+          prerelease: true
+          args: ${{ matrix.args }}

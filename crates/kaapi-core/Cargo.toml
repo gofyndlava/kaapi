@@ -1,0 +1,25 @@
+[package]
+name = "kaapi-core"
+description = "Kaapi's platform-independent engine: languages, model store, tinyasr transcription, audio helpers, settings, hotkey logic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# On-device speech recognition (GPL-3.0-or-later, same as Kaapi). Pinned for reproducible builds.
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "39021c5372df3d311c9968583c60331e03ab097b" }
+flate2 = "1"
+ureq = { version = "2", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+
+[features]
+default = ["download"]
+# HTTP download of model packs. Off only for cross-checking from machines without a C cross toolchain.
+download = ["dep:ureq"]
+
+[dev-dependencies]
+hound = "3.5"
+tempfile = "3"

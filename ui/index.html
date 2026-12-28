@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kaapi</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="logo">☕</div>
+  <h1>Kaapi</h1>
+  <span class="ver" id="ver"></span>
+</header>
+<div class="tag">Hot, fast, offline voice typing for Kannada, Telugu, Tamil &amp; more. Nothing leaves your computer.</div>
+
+<main>
+  <section id="setup">
+    <h2>Getting ready</h2>
+    <div id="checklist"></div>
+    <div id="allset" class="ready hidden"></div>
+  </section>
+
+  <section>
+    <h2>Language</h2>
+    <div class="chips" id="langs"></div>
+    <div class="row" style="padding-top:10px"><small>One language per recording. Switch any time here, or from the tray menu.</small></div>
+  </section>
+
+  <section>
+    <h2>Shortcut</h2>
+    <div class="row">
+      <div class="grow">Press to dictate <small id="modeHelp"></small></div>
+      <span class="kbd" id="shortcut"></span>
+      <button id="changeShortcut">Change…</button>
+    </div>
+    <div class="row">
+      <div class="grow">Mode</div>
+      <select id="mode">
+        <option value="both">Tap to toggle, or hold to talk</option>
+        <option value="toggle">Tap to start, tap to stop</option>
+        <option value="hold">Hold to talk</option>
+      </select>
+    </div>
+    <div class="err hidden" id="shortcutErr"></div>
+    <div class="row hidden" id="linuxHint"><small>Linux: global shortcuts work on X11. On Wayland, use "Start / stop dictation" from the tray icon (or bind a key to it in your desktop settings).</small></div>
+  </section>
+
+  <section>
+    <h2>Options</h2>
+    <label class="row"><input type="checkbox" id="autoPaste" /> <span class="grow">Paste at the cursor <small>Off = only copy the text to the clipboard</small></span></label>
+    <label class="row"><input type="checkbox" id="overlay" /> <span class="grow">Show the recording overlay</span></label>
+    <label class="row"><input type="checkbox" id="login" /> <span class="grow">Start Kaapi when I log in</span></label>
+  </section>
+
+  <section>
+    <h2>Try it</h2>
+    <textarea id="try" placeholder="Click here, then press your shortcut and speak…"></textarea>
+    <div class="row"><button id="toggle" class="primary">Start / stop dictation</button><small>Keeps this box focused so the text lands here.</small></div>
+  </section>
+
+  <section>
+    <h2>Language models</h2>
+    <div id="packs"></div>
+  </section>
+
+  <section>
+    <h2>History <button id="clearHist" style="float:right;font-size:12px;padding:2px 8px">Clear</button></h2>
+    <div class="hist" id="hist"></div>
+  </section>
+</main>
+
+<footer>
+  Kaapi is free &amp; open source (GPL-3.0). Speech recognition by <a data-url="https://github.com/dkaraush/tinyasr">tinyasr</a>.
+  <a data-url="https://github.com/gofyndlava/kaapi">Source &amp; issues</a>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

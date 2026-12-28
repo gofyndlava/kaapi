@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/kaapi-core", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Kaapi contributors"]
+repository = "https://github.com/gofyndlava/kaapi"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: Kaapi</title>
+<meta name="description" content="Kaapi turns speech into text on your own computer. It has no account, no server and no tracking.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/*FONTS*/
+/*BASE*/
+.doc { padding-top: var(--s-800); max-width: var(--measure); }
+.doc h1 { margin-bottom: var(--s-400); }
+.doc h2 { margin: var(--s-600) 0 var(--s-100); }
+.doc p, .doc li { color: var(--text-2); }
+.doc ul { padding-left: var(--s-300); margin: 0 0 var(--s-200); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><nav class="nav-bar" aria-label="Main"><a class="mark" href="./" aria-label="Kaapi home"><i aria-hidden="true"></i>Kaapi</a><a class="btn sm" href="./#download">Download</a></nav></header>
+<main id="main" class="wrap">
+  <article class="doc">
+    <h1 class="heading-3">Privacy</h1>
+    <p class="body-8">Short version: Kaapi doesn't collect anything. Your voice and your text stay on your computer.</p>
+
+    <h2 class="heading-5">The app</h2>
+    <ul class="body-8">
+      <li>Speech is turned into text on your computer. Audio is never uploaded and is not saved to disk.</li>
+      <li>Your settings and the history of recent dictations are saved in Kaapi's folder on your computer. You can clear the history in the app at any time.</li>
+      <li>A small log file records timings and errors, never what you said.</li>
+      <li>There is no account, no analytics and no crash reporting.</li>
+      <li>The app connects to the internet only when you add a language. It then downloads the language file from Hugging Face, which sees an ordinary download request.</li>
+    </ul>
+
+    <h2 class="heading-5">This website</h2>
+    <ul class="body-8">
+      <li>No cookies, no analytics, no tracking scripts.</li>
+      <li>To list the latest downloads, your browser asks GitHub's public API for the newest release. The site is hosted on GitHub Pages. GitHub's own privacy statement covers those requests.</li>
+    </ul>
+
+    <h2 class="heading-5">Questions</h2>
+    <p class="body-8">Open an issue on <a href="{{GH}}/issues">GitHub</a>. The code is public, so you can check all of this yourself.</p>
+  </article>
+</main>
+<footer class="wrap"><div class="foot caption-2 muted"><span>Kaapi is free software under the GNU GPL v3.</span><nav aria-label="Footer"><a href="./">Home</a><a href="{{GH}}">Source code</a></nav></div></footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Pure-Rust engine: unit tests + a REAL speech test (Kannada / Telugu / Tamil audio -> text).
+  core:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: dkaraush/tinyasr
+          path: tinyasr
+          sparse-checkout: |
+            models/ta-te-kn-ml.tzf.gz
+            models/hi-mr-ur.tzf.gz
+            models/bn.tzf.gz
+            models/gu-bn-pa-si-or-as.tzf.gz
+            models/en-es-it-pt.tzf.gz
+            models/silero_vad.onnx.gz
+          sparse-checkout-cone-mode: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Unit tests
+        run: cargo test -p kaapi-core --lib
+      - name: Make test speech (neural TTS voices for kn / te / ta)
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts
+          mkdir -p samples
+          python3 -m edge_tts --voice kn-IN-GaganNeural    --text "ನಮಸ್ಕಾರ, ಇದು ಒಂದು ಪರೀಕ್ಷೆ. ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಸಭೆ ಇದೆ."  --write-media samples/kn.mp3
+          python3 -m edge_tts --voice te-IN-MohanNeural    --text "నమస్కారం, ఇది ఒక పరీక్ష. రేపు ఉదయం సమావేశం ఉంది." --write-media samples/te.mp3
+          python3 -m edge_tts --voice ta-IN-PallaviNeural  --text "வணக்கம், இது ஒரு சோதனை. நாளை காலை கூட்டம் உள்ளது." --write-media samples/ta.mp3
+          for l in kn te ta; do ffmpeg -loglevel error -y -i samples/$l.mp3 -ac 1 -ar 16000 -sample_fmt s16 samples/$l.wav; done
+      - name: Real speech end-to-end test
+        env:
+          KAAPI_TEST_MODELS: ${{ github.workspace }}/tinyasr/models
+          KAAPI_TEST_SAMPLES: ${{ github.workspace }}/samples
+        run: cargo test -p kaapi-core --release --test e2e -- --nocapture
+
+  # The desktop app must at least type-check on all three platforms (this is where macOS / Linux-only code is verified).
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-14, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libasound2-dev libx11-dev libxtst-dev libxrandr-dev libxkbcommon-dev libxkbcommon-x11-dev libssl-dev
+      - name: Type-check the app
+        run: cargo check -p kaapi --all-targets
+
+  ui:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: UI behaviour tests
+        working-directory: tests/ui
+        run: npm install --no-audit --no-fund && npm test

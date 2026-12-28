@@ -1,0 +1,13 @@
+/target/
+*.zip
+.DS_Store
+node_modules/
+src-tauri/gen/
+src-tauri/resources/models/*.gz
+src-tauri/resources/models/*.onnx
+src-tauri/icons/android/
+src-tauri/icons/ios/
+Kaapi.app/
+Bhasha.app/
+.cache/
+.claude/
