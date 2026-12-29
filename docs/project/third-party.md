@@ -21,7 +21,7 @@ Kaapi is licensed under the **GNU GPL v3** (see `LICENSE`). It stands on these p
 | [handy-keys](https://github.com/handy-computer/handy-keys) | The global shortcut: modifier-only shortcuts such as holding Option, press and release, recording a new shortcut | MIT |
 | [Handy](https://github.com/cjpais/Handy) | Kaapi's layout-aware ⌘V (`src-tauri/src/paste.rs`) is ported from Handy's `input.rs`; shortcut design follows Handy and [Hex](https://github.com/anomalyco/hex) | MIT |
 | [screencapturekit-rs](https://github.com/doom-fish/screencapturekit-rs) | Call audio on macOS | MIT or Apache-2.0 |
-| [Anek](https://github.com/EkType/Anek) | Website typeface | SIL OFL 1.1 |
+| [Inter](https://github.com/rsms/inter), [Fraunces](https://github.com/undercasetype/Fraunces), [Noto](https://github.com/notofonts) (via [Fontsource](https://fontsource.org)) | Website typefaces | SIL OFL 1.1 |
 | [edge-tts](https://github.com/rany2/edge-tts) | Generating test speech in CI only (not shipped) | See its repository |
 
 Thank you to everyone who built these.

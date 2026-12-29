@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://imlava.github.io/kaapi"><img src="site/og.png" alt="A yellow railway station name board reading Kaapi in Kannada, Telugu, Tamil and English" width="720"></a>
+  <a href="https://imlava.github.io/kaapi"><img src="site/og.png" alt="Kaapi: speak your language, Kaapi types it. The word coffee in Kannada, Telugu, Tamil and Hindi" width="720"></a>
 </p>
 
 <h3 align="center">Speak in your language. Kaapi types it for you.</h3>
@@ -88,6 +88,6 @@ The most useful thing you can do is use Kaapi in your language and report where 
 
 ## Credits and licence
 
-Kaapi is free software under the [GNU GPL v3](LICENSE). Speech recognition by [tinyasr](https://github.com/dkaraush/tinyasr); app framework by [Tauri](https://tauri.app); website type by [Ek Type](https://github.com/EkType/Anek). Full list: [third-party notices](docs/project/third-party.md).
+Kaapi is free software under the [GNU GPL v3](LICENSE). Speech recognition by [tinyasr](https://github.com/dkaraush/tinyasr); app framework by [Tauri](https://tauri.app); website type by [Inter](https://github.com/rsms/inter), [Fraunces](https://github.com/undercasetype/Fraunces) and [Noto](https://github.com/notofonts). Full list: [third-party notices](docs/project/third-party.md).
 
 Named after South Indian filter coffee. ☕

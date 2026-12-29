@@ -11,3 +11,4 @@ Kaapi.app/
 Bhasha.app/
 .cache/
 .claude/
+__pycache__/

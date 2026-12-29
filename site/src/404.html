@@ -5,31 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found: Kaapi</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#EAB308">
 <link rel="icon" href="{{SITE}}/favicon.svg" type="image/svg+xml">
 <style>
 /*FONTS*/
 /*BASE*/
-.lost { padding-top: var(--s-800); max-width: 760px; }
-.board.lost-board { padding: var(--s-300) var(--s-400); }
-.lost-board .n { display: block; font-size: 96px; line-height: 96px; font-weight: 700; font-variation-settings: "wdth" 125; }
-.lost-board .t { display: block; font-size: 30px; line-height: 36px; font-weight: 700; margin-top: var(--s-75); font-variation-settings: "wdth" 115; }
-.lost h1 { margin: var(--s-600) 0 var(--s-200); }
-.lost p { color: var(--text-2); margin-bottom: var(--s-400); }
-@media (max-width: 767px) { .lost-board .n { font-size: 72px; line-height: 72px; } .lost-board .t { font-size: 24px; line-height: 32px; } }
+.cup { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 6rem; line-height: 1; color: var(--caramel); margin: 0 0 12px; }
 </style>
 </head>
 <body>
-<header class="nav"><nav class="nav-bar" aria-label="Main"><a class="mark" href="{{SITE}}/" aria-label="Kaapi home"><i aria-hidden="true"></i>Kaapi</a><a class="btn sm" href="{{SITE}}/#download">Download</a></nav></header>
-<main id="main" class="wrap">
-  <div class="lost">
-    <div class="board lost-board" aria-hidden="true"><span class="bolt"></span><span class="bolt"></span><span class="n">404</span><span class="t">Wrong platform</span></div>
-    <div class="posts" aria-hidden="true"><i></i><i></i></div>
-    <div class="ground"></div>
-    <h1 class="heading-3">This page isn't on the timetable</h1>
-    <p class="body-8">The link may be old, or the address has a typo. Everything about Kaapi is on the home page.</p>
-    <a class="btn" href="{{SITE}}/">Go to the home page</a>
+<header><div class="container nav"><a class="brand" href="{{SITE}}/" aria-label="Kaapi home"><span class="brand-mark" aria-hidden="true" lang="kn">ಕ</span><span>Kaapi</span></a><a class="btn btn-espresso" href="{{SITE}}/#download">Download</a></div></header>
+<main id="main" class="container">
+  <div class="page">
+    <p class="cup" aria-hidden="true">404</p>
+    <h1>This cup is <em>empty.</em></h1>
+    <p class="lead">The link may be old, or the address has a typo. Everything about Kaapi is on the home page.</p>
+    <p><a class="btn btn-gold" href="{{SITE}}/">Go to the home page</a></p>
   </div>
 </main>
-<footer class="wrap"><div class="foot caption-2 muted"><span>Kaapi, free voice typing for Indian languages.</span><nav aria-label="Footer"><a href="{{SITE}}/privacy.html">Privacy</a><a href="{{GH}}">Source code</a></nav></div></footer>
+<footer class="container"><span>Kaapi, free offline voice typing for Indian languages.</span><nav aria-label="Footer"><a href="{{SITE}}/privacy.html">Privacy</a><a href="{{GH}}">Source</a></nav></footer>
 </body>
 </html>

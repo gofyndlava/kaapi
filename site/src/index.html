@@ -2,788 +2,611 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kaapi: offline voice typing for Kannada, Telugu, Tamil and more</title>
-<meta name="description" content="Hold a shortcut, speak Kannada, Telugu, Tamil, Malayalam or Hindi, and Kaapi types it where your cursor is. Free, open source, works without internet on Mac, Windows and Linux.">
-<meta name="theme-color" content="#F5C400">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaapi — offline voice typing &amp; meeting notes for Indian languages</title>
+<meta name="description" content="Free, open-source voice typing and meeting transcripts that run entirely on your Mac, Windows or Linux computer, in Kannada, Telugu, Tamil, Malayalam, Hindi, English and more.">
+<meta name="theme-color" content="#EAB308">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="canonical" href="{{SITE}}/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kaapi: voice typing in your own language">
-<meta property="og:description" content="Speak Kannada, Telugu, Tamil, Malayalam or Hindi. Kaapi types it into any app, offline and free.">
+<meta property="og:title" content="Kaapi — speak your language, Kaapi types it">
+<meta property="og:description" content="Offline voice typing and meeting notes in Kannada, Telugu, Tamil, Malayalam, Hindi and English. Free and open source.">
 <meta property="og:image" content="{{SITE}}/og.png">
 <meta property="og:url" content="{{SITE}}/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 /*FONTS*/
-/*BASE*/
+/* ==========================================================================
+   DESIGN TOKENS & POUR-OVER RHYTHM
+   Espresso #181310 · Steamed cream #F6F1E7 · Linen #FFFDF9 · Caramel #C87D32 · Gold #EAB308 · Vermilion #C93B2B
+   Fonts are self-hosted and inlined by scripts/build-site.py (no third-party requests, see privacy.html):
+   "Kaapi Sans" = Inter for Latin + Noto Sans for each Indian script; "Kaapi Serif" = Fraunces italic.
+   ========================================================================== */
+:root {
+  --espresso: #181310; --espresso-soft: #2A211B; --cream: #F6F1E7; --surface: #FFFDF9; --surface-tint: #EFE8DA;
+  --ink: #181310; --muted: #5E534A; --rule: rgba(24, 19, 16, 0.12);
+  --caramel: #C87D32; --caramel-soft: rgba(200, 125, 50, 0.14); --gold: #EAB308; --gold-soft: rgba(234, 179, 8, 0.2);
+  --rec: #C93B2B; --ok: #1B6B43;
+  --radius-xl: 28px; --radius-lg: 20px; --radius-md: 14px;
+  --shadow-soft: 0 24px 60px rgba(24, 19, 16, 0.08); --shadow-hard: 8px 8px 0 var(--espresso);
+  --sans: "Kaapi Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: "Kaapi Serif", Georgia, serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--sans); line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--caramel); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.pour-backdrop { position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(ellipse 62% 45% at 84% 12%, rgba(234, 179, 8, 0.17), transparent 68%), radial-gradient(ellipse 52% 42% at 14% 76%, rgba(200, 125, 50, 0.12), transparent 70%); }
+.pour-thread { position: fixed; top: 0; left: 50%; width: 1px; height: 100vh; transform: translateX(-50%); pointer-events: none; z-index: -1;
+  background: linear-gradient(to bottom, transparent 0%, rgba(200, 125, 50, 0.22) 25%, rgba(200, 125, 50, 0.12) 75%, transparent 100%); }
+.container { width: min(1160px, 90vw); margin: 0 auto; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--espresso); color: var(--surface); padding: 8px 14px; border-radius: 8px; z-index: 99; }
+.skip:focus { left: 8px; }
+
+/* header */
+header { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(246, 241, 231, 0.86); border-bottom: 1px solid var(--rule); }
+.nav { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: 20px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 1.22rem; letter-spacing: -0.03em; }
+.brand-mark { width: 40px; height: 40px; border-radius: 13px; background: var(--espresso); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 1.2rem; transition: transform 0.25s ease; }
+.brand:hover .brand-mark { transform: rotate(-5deg) scale(1.04); }
+.nav-links { display: flex; align-items: center; gap: 28px; }
+.nav-links a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.92rem; transition: color 0.2s ease; }
+.nav-links a:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 0.93rem; text-decoration: none; border: 1.5px solid transparent; cursor: pointer; transition: transform 0.16s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.btn:active { transform: scale(0.98); }
+.btn-espresso { background: var(--espresso); color: var(--surface); }
+.btn-espresso:hover { background: var(--espresso-soft); transform: translateY(-1px); }
+.btn-gold { background: var(--gold); color: var(--espresso); border-color: var(--espresso); box-shadow: 4px 4px 0 var(--espresso); }
+.btn-gold:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--espresso); }
+.btn-outline { background: var(--surface); color: var(--ink); border-color: var(--rule); }
+.btn-outline:hover { border-color: var(--espresso); }
 
 /* hero */
-.hero { padding-top: var(--s-600); }
-.board.big { padding: var(--s-300) var(--s-600) var(--s-400); }
-.board.big .scripts { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-200) var(--s-400);
-  font-size: 72px; line-height: 104px; font-weight: 700; }
-.board.big .roman { display: block; font-size: 96px; line-height: 96px; font-weight: 700; font-variation-settings: "wdth" 125; letter-spacing: .04em; }
-.board.big .height { position: absolute; right: var(--s-600); bottom: var(--s-400); text-align: right; font-size: 14px; line-height: 20px; font-weight: 600; }
-.intro { display: grid; grid-template-columns: minmax(0, var(--measure)) auto; justify-content: space-between; align-items: end; gap: var(--s-400) var(--s-700); padding-top: var(--s-400); }
-.intro h1 { margin-bottom: var(--s-300); }
-.intro .lede { color: var(--text-2); margin: 0; }
-.get { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-100); padding-bottom: var(--s-50); }
-.get .proof { display: flex; flex-direction: column; gap: var(--s-25); }
+.hero { padding: 64px 0 56px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
+.eyebrow { display: inline-flex; align-items: center; gap: 9px; padding: 6px 14px; border-radius: 999px; background: var(--caramel-soft); border: 1px solid rgba(200, 125, 50, 0.32); color: var(--espresso); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 20px; }
+.eyebrow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--caramel); }
+h1 { margin: 0 0 20px; font-size: clamp(2.65rem, 4.9vw, 4.3rem); line-height: 1.04; letter-spacing: -0.035em; font-weight: 800; }
+h1 .editorial-serif { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--espresso); background: linear-gradient(180deg, transparent 62%, var(--gold-soft) 62%); padding: 0 4px; }
+.hero-lead { font-size: 1.08rem; color: var(--muted); max-width: 52ch; margin: 0 0 28px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+.hero-note { font-size: 0.85rem; color: var(--muted); margin: 0 0 26px; }
+.lang-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.lang-pill { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease; }
+.lang-pill:hover { border-color: var(--espresso); }
+.lang-pill.active { background: var(--espresso); color: var(--surface); border-color: var(--espresso); }
 
-section.block { padding-top: var(--s-900); }
+/* interactive stage */
+.stage-card { background: var(--surface); border: 1.5px solid var(--espresso); border-radius: var(--radius-xl); padding: 24px; box-shadow: var(--shadow-hard); }
+.stage-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
+.mode-switch { display: inline-flex; background: var(--surface-tint); padding: 4px; border-radius: 12px; gap: 4px; }
+.mode-btn { border: none; background: transparent; padding: 7px 13px; border-radius: 9px; font: inherit; font-weight: 700; font-size: 0.82rem; color: var(--muted); cursor: pointer; transition: all 0.16s ease; }
+.mode-btn.active { background: var(--espresso); color: var(--surface); }
+.stage-status { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--surface-tint); color: var(--muted); }
+.stage-status.active { background: rgba(201, 59, 43, 0.12); color: var(--rec); }
+.stage-status.active::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--rec); animation: pulseDot 1s infinite; }
+@keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.45; } }
+.scope-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+.oscilloscope { display: flex; align-items: center; gap: 3px; height: 26px; }
+.osc-bar { width: 4px; height: 6px; border-radius: 999px; background: var(--caramel); opacity: 0.35; transition: height 0.1s ease, opacity 0.15s ease, background-color 0.2s ease; }
+.stage-card.recording .osc-bar { opacity: 1; background: var(--rec); }
+.transcript-box { background: var(--cream); border: 1px solid var(--rule); border-radius: var(--radius-md); padding: 18px; min-height: 156px; margin-bottom: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.transcript-text { font-size: 1.24rem; line-height: 1.7; color: var(--ink); word-break: break-word; white-space: pre-line; }
+.turn-you, .turn-them { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-right: 6px; }
+.turn-you { color: var(--caramel); } .turn-them { color: var(--ok); }
+.caret { display: inline-block; width: 2.5px; height: 1.2em; background: var(--caramel); vertical-align: text-bottom; margin-left: 2px; animation: caretBlink 0.95s steps(1) infinite; }
+@keyframes caretBlink { 50% { opacity: 0; } }
+.transcript-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--muted); border-top: 1px dashed var(--rule); padding-top: 10px; }
+.controls-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.ptt-trigger { padding: 14px 18px; border-radius: 14px; border: 1.5px solid var(--espresso); background: var(--gold); color: var(--espresso); font: inherit; font-weight: 800; font-size: 0.94rem; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease; }
+.ptt-trigger.holding { background: var(--rec); color: #fff; transform: scale(0.99); }
+.reset-btn { padding: 14px; border-radius: 14px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; font-size: 0.83rem; cursor: pointer; transition: border-color 0.18s ease; }
+.reset-btn:hover { border-color: var(--espresso); }
+.feedback-note { margin-top: 10px; font-size: 0.8rem; color: var(--muted); min-height: 1.2em; }
 
-/* problem */
-.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-400) var(--s-700); align-items: start; }
-.split p { max-width: 600px; color: var(--text-2); }
+/* sections */
+section.editorial-section { padding: 84px 0; border-top: 1px solid var(--rule); scroll-margin-top: 76px; }
+.section-top { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: center; margin-bottom: 48px; }
+.section-top.single { grid-template-columns: 1fr; margin-bottom: 36px; }
+h2 { margin: 0 0 14px; font-size: clamp(1.9rem, 3.5vw, 2.85rem); letter-spacing: -0.03em; line-height: 1.1; }
+h2 .serif-accent { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--caramel); }
+.section-desc { margin: 0; color: var(--muted); font-size: 1.02rem; max-width: 60ch; }
+.art-frame { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-xl); padding: 18px; box-shadow: var(--shadow-soft); }
+.art-frame svg { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
+.bento-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.feature-card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 28px; transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+.feature-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); border-color: rgba(24, 19, 16, 0.26); }
+.card-kicker { display: inline-block; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--caramel); margin-bottom: 10px; }
+.feature-card h3 { margin: 0 0 10px; font-size: 1.28rem; letter-spacing: -0.02em; }
+.feature-card p { margin: 0; color: var(--muted); font-size: 0.96rem; }
 
-/* how it works + try it, on the platform band */
-.band { background: var(--platform); margin-top: var(--s-900); padding: var(--s-800) 0 var(--s-800); }
-.steps { list-style: none; margin: var(--s-400) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-300) var(--s-400); counter-reset: step; }
-.steps li { counter-increment: step; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-100); align-items: start; }
-.steps li::before { content: counter(step); width: 40px; height: 40px; border-radius: 6px; display: grid; place-items: center;
-  background: var(--signal); box-shadow: inset 0 0 0 2px var(--ink); font-weight: 700; font-size: 18px; line-height: 28px; }
-.steps b { display: block; font-weight: 600; font-size: 18px; line-height: 28px; }
-.steps span { color: var(--text-2); }
-.kbd { font: inherit; font-weight: 600; font-size: 14px; line-height: 20px; padding: 0 var(--s-50); border: 1px solid var(--ink); border-bottom-width: 2px; border-radius: 4px; background: var(--paper); white-space: nowrap; }
-
-.try { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--s-300) var(--s-600); margin-top: var(--s-700); }
-.try h3 { grid-column: 1 / -1; }
-.pick { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--s-50); }
-.pick legend { padding: 0; margin-bottom: var(--s-75); }
-.pick label { display: flex; justify-content: space-between; align-items: center; gap: var(--s-200); padding: var(--s-75) var(--s-100); border-radius: 8px; cursor: pointer;
-  transition: background-color 300ms var(--ease); }
-.pick label:hover { background: rgba(0,0,0,.05); }
-.pick label span { font-size: 20px; line-height: 32px; font-weight: 600; }
-.pick input { position: absolute; opacity: 0; pointer-events: none; }
-.pick label:has(input:checked) { background: var(--signal); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.pick label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-.desk { min-width: 0; }
-.note { position: relative; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 12px; min-height: 224px; padding: var(--s-300) var(--s-300) var(--s-800); }
-.note .bar { display: flex; justify-content: space-between; margin: 0 0 var(--s-200); color: var(--muted); }
-.note .text { font-size: 24px; line-height: 40px; min-height: 80px; white-space: pre-wrap; }
-.note .text .old { color: #8A8D91; }
-.note .text:empty::before, .note .text.empty::before { content: attr(data-empty); color: #8A8D91; }
-.caret { display: inline-block; width: 2px; height: 28px; background: var(--ink); vertical-align: -6px; margin-left: 2px; animation: blink 1.05s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-.gloss { min-height: 24px; margin-top: var(--s-75); }
-.pill { position: absolute; left: 50%; bottom: var(--s-200); transform: translate(-50%, 8px); opacity: 0; display: inline-flex; align-items: center; gap: var(--s-100);
-  background: var(--ink); color: var(--paper); border-radius: 12px; padding: var(--s-75) var(--s-200); font-size: 14px; line-height: 20px; white-space: nowrap; pointer-events: none;
-  transition: opacity 300ms var(--ease), transform 500ms var(--ease); }
-.pill.on { opacity: 1; transform: translate(-50%, 0); }
-.pill .lv { display: flex; gap: 3px; align-items: center; height: 16px; }
-.pill .lv i { width: 3px; height: 16px; background: var(--signal); border-radius: 2px; transform: scaleY(.25); transition: transform 90ms linear; }
-
-.keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-200) var(--s-300); margin-top: var(--s-300); }
-.chord { display: inline-flex; gap: var(--s-75); background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; touch-action: none; -webkit-user-select: none; user-select: none; border-radius: 8px; }
-.chord kbd { font: inherit; font-weight: 600; font-size: 16px; line-height: 24px; min-width: 64px; text-align: center; padding: var(--s-100) var(--s-200) var(--s-75);
-  border: 1.5px solid var(--ink); border-bottom-width: 4px; border-radius: 8px; background: var(--paper); transition: transform 120ms var(--ease), background-color 120ms var(--ease); }
-.chord kbd.space { min-width: 160px; }
-.chord.down kbd { transform: translateY(2px); border-bottom-width: 2px; margin-top: 2px; background: var(--signal); }
-.keys p { margin: 0; max-width: 360px; }
-
-/* what you get */
-.gets { margin: var(--s-400) 0 0; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
-.gets dt, .gets dd { margin: 0; padding: var(--s-300) 0; border-top: 1px solid var(--rule); }
-.gets dt { font-size: 20px; line-height: 28px; font-weight: 600; padding-right: var(--s-400); }
-.gets dd { color: var(--text-2); max-width: 600px; }
-.gets dd:last-of-type, .gets dt:last-of-type { border-bottom: 1px solid var(--rule); }
-
-/* tagline reveal */
-.tagline { padding-top: var(--s-900); }
-.tagline p { max-width: 880px; margin: 0; }
-.tagline .w { color: rgba(0, 0, 0, .22); transition: color 500ms var(--ease); }
-.tagline .w.lit { color: var(--ink); }
+/* workflows */
+.workflow-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+.workflow-panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-xl); padding: 32px; }
+.workflow-panel h3 { margin: 0 0 12px; font-size: 1.45rem; }
+.workflow-panel > p { margin: 0 0 20px; color: var(--muted); }
+.workflow-panel.dark-panel { background: var(--espresso); color: var(--surface); border-color: var(--espresso); }
+.workflow-panel.dark-panel .card-kicker { color: var(--gold); }
+.workflow-panel.dark-panel > p, .workflow-panel.dark-panel .step-list li { color: rgba(246, 241, 231, 0.78); }
+.step-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.step-list li { display: flex; gap: 12px; align-items: flex-start; color: var(--muted); font-size: 0.95rem; }
+.step-badge { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; background: var(--gold); color: var(--espresso); font-weight: 800; font-size: 0.8rem; display: grid; place-items: center; margin-top: 2px; }
+.service-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+.service-chips span { font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(246, 241, 231, 0.22); color: rgba(246, 241, 231, 0.85); }
 
 /* languages */
-.tongues { list-style: none; margin: var(--s-400) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--s-300); }
-.tongues b[dir="rtl"] { text-align: left; }
-.tongues li { border-top: 4px solid var(--ink); padding-top: var(--s-100); }
-.tongues li.later { border-top: 1px solid var(--rule); padding-top: calc(var(--s-100) + 3px); }
-.tongues b { display: block; font-size: 30px; line-height: 44px; font-weight: 600; }
-.legend { display: flex; flex-wrap: wrap; gap: var(--s-200) var(--s-400); margin-top: var(--s-400); }
-.legend span { display: inline-flex; align-items: center; gap: var(--s-75); }
-.legend i { width: 24px; border-top: 4px solid var(--ink); }
-.legend i.thin { border-top: 1px solid var(--muted); }
+.tongues { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.tongues li { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-md); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.tongues b { font-size: 1.25rem; font-weight: 700; }
+.tongues span { font-size: 0.85rem; color: var(--muted); }
+.tongues li.later { background: transparent; border-style: dashed; }
+.legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; font-size: 0.85rem; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; background: var(--surface); border: 1px solid var(--rule); margin-right: 6px; vertical-align: -1px; }
+.legend i.thin { background: transparent; border-style: dashed; }
 
-/* downloads */
-.files { list-style: none; margin: var(--s-400) 0 0; padding: 0; }
-.files li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-50) var(--s-300); align-items: center; padding: var(--s-200) 0; border-top: 1px solid var(--rule); }
-.files li:last-child { border-bottom: 1px solid var(--rule); }
-.files li.mine { border-top: 4px solid var(--ink); padding-top: calc(var(--s-200) - 3px); }
-.files li.mine strong::after { content: "Your computer"; margin-left: var(--s-100); font-size: 12px; line-height: 16px; font-weight: 600; background: var(--signal); padding: var(--s-25) var(--s-75); border-radius: 4px; vertical-align: 2px; }
-.files strong { font-size: 18px; line-height: 28px; font-weight: 600; }
-.files small { display: block; color: var(--muted); font-size: 14px; line-height: 20px; }
-.files a.dl { font-weight: 600; white-space: nowrap; }
-.skel { display: inline-block; width: 128px; height: 16px; border-radius: 4px; background: rgba(0,0,0,.08); }
+/* shortcut studio */
+.studio-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; }
+.studio-card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-xl); padding: 30px; }
+.studio-card h3 { margin: 0 0 8px; font-size: 1.4rem; }
+.studio-card > p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+.os-selector { display: inline-flex; background: var(--surface-tint); padding: 4px; border-radius: 12px; gap: 4px; margin: 18px 0 22px; }
+.os-btn { border: none; background: transparent; padding: 8px 15px; border-radius: 9px; font: inherit; font-weight: 700; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
+.os-btn.active { background: var(--espresso); color: var(--surface); }
+.keycap-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+.keycap { padding: 12px 17px; border-radius: 12px; border: 1.5px solid var(--espresso); background: var(--surface); color: var(--ink); box-shadow: 0 4px 0 var(--espresso); font: inherit; font-weight: 800; font-size: 0.94rem; }
+.keycap.active { background: var(--gold); transform: translateY(2px); box-shadow: 0 2px 0 var(--espresso); }
+.key-join { font-weight: 800; color: var(--muted); }
+.key-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 0.93rem; color: var(--muted); }
+.key-list kbd { font: inherit; font-weight: 700; color: var(--ink); background: var(--surface-tint); border-radius: 6px; padding: 1px 7px; }
+.spec-rows { display: grid; gap: 14px; margin-top: 18px; }
+.spec-item { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); font-size: 0.94rem; }
+.spec-item:last-child { border-bottom: none; padding-bottom: 0; }
+.spec-label { color: var(--muted); font-weight: 500; }
+.spec-val { font-weight: 700; color: var(--ink); text-align: right; }
 
-/* meetings */
-.band.meet { margin-top: var(--s-900); }
-.meet-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-100) var(--s-200); }
-.soon { font-size: 14px; line-height: 20px; font-weight: 600; background: var(--signal); padding: var(--s-25) var(--s-75); border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.meet-lede { max-width: var(--measure); color: var(--text-2); margin-top: var(--s-200); }
-.meet-pick { display: flex; flex-wrap: wrap; gap: var(--s-75); margin: var(--s-400) 0 var(--s-200); padding: 0; border: 0; }
-.meet-pick legend { width: 100%; margin-bottom: var(--s-75); padding: 0; }
-.meet-pick label { display: inline-flex; align-items: baseline; gap: var(--s-75); padding: var(--s-75) var(--s-200); border-radius: 8px; cursor: pointer; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 300ms var(--ease); }
-.meet-pick label span { font-size: 18px; line-height: 28px; font-weight: 600; }
-.meet-pick input { position: absolute; opacity: 0; pointer-events: none; }
-.meet-pick label:has(input:checked) { background: var(--signal); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.meet-pick label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-.meet-demo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-300); align-items: stretch; }
-.call { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 12px; display: flex; flex-direction: column; min-height: 432px; }
-.call-top { display: flex; align-items: center; gap: var(--s-200); padding: var(--s-200) var(--s-300); border-bottom: 1px solid var(--rule); }
-.rec { display: inline-flex; align-items: center; gap: var(--s-75); font-weight: 600; font-variant-numeric: tabular-nums; }
-.rec i { width: 10px; height: 10px; border-radius: 50%; background: #C8C8C8; }
-.rec.on i { background: #D93025; animation: pulse 1.4s steps(2, jump-none) infinite; }
-.rec.paused i { background: var(--muted); animation: none; }
-@keyframes pulse { 50% { opacity: .35; } }
-.call-top .ttl { margin-right: auto; color: var(--muted); }
-.meters { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s-75) var(--s-200); align-items: center; padding: var(--s-200) var(--s-300); border-bottom: 1px solid var(--rule); }
-.meters b { font-size: 14px; line-height: 20px; }
-.meter { height: 8px; border-radius: 4px; background: rgba(0,0,0,.08); overflow: hidden; }
-.meter i { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left; transform: scaleX(.02); transition: transform 90ms linear; }
-.meter.them i { background: var(--signal); box-shadow: inset 0 0 0 1px var(--ink); }
-.lines { flex: 1; padding: var(--s-200) var(--s-300); display: flex; flex-direction: column; gap: var(--s-200); overflow: auto; max-height: 320px; }
-.lines .empty { color: var(--muted); margin: auto 0; }
-.ln { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s-200); }
-.ln .who { font-size: 14px; line-height: 20px; font-weight: 700; padding-top: var(--s-50); }
-.ln .who small { display: block; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ln .say { font-size: 20px; line-height: 32px; }
-.ln .gloss { display: block; font-size: 14px; line-height: 20px; color: var(--muted); }
-.ln.them .who { color: #6B5300; }
-.files-box { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 12px; display: flex; flex-direction: column; min-height: 432px; overflow: hidden; }
-.files-tabs { display: flex; gap: var(--s-50); padding: var(--s-100) var(--s-200) 0; border-bottom: 1px solid var(--rule); }
-.files-tabs button { font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; background: none; border: 0; padding: var(--s-75) var(--s-100); border-radius: 6px 6px 0 0; color: var(--muted); cursor: pointer; }
-.files-tabs button[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--signal); }
-.files-path { padding: var(--s-100) var(--s-200); font-size: 14px; line-height: 20px; color: var(--muted); border-bottom: 1px solid var(--rule); }
-.files-box pre { margin: 0; padding: var(--s-200); flex: 1; overflow: auto; max-height: 340px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
-.files-box pre .fm { color: var(--muted); }
-.files-box .wait { margin: auto; padding: var(--s-300); color: var(--muted); text-align: center; max-width: 280px; }
-.meet-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-200) var(--s-300); margin-bottom: var(--s-300); }
-[hidden] { display: none !important; }
-.btn.ghost { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.btn.ghost:hover { background: rgba(0,0,0,.05); }
-.meet-keys p { margin: 0; max-width: 420px; }
-.meet-gets { margin-top: var(--s-700); }
+/* download */
+.files { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.files li { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-md); padding: 16px 20px; }
+.files li.mine { border: 1.5px solid var(--espresso); box-shadow: 4px 4px 0 var(--espresso); }
+.files strong { display: block; font-size: 1rem; }
+.files small { color: var(--muted); font-size: 0.85rem; }
+.files .dl { white-space: nowrap; padding: 10px 18px; font-size: 0.88rem; }
+.files .na { color: var(--muted); font-size: 0.85rem; }
+.skel { width: 120px; height: 38px; border-radius: 999px; background: linear-gradient(90deg, var(--surface-tint), var(--cream), var(--surface-tint)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.release-note { margin: 16px 2px 0; font-size: 0.88rem; color: var(--muted); }
 
 /* faq */
-.faq { margin-top: var(--s-400); max-width: 880px; }
-.faq details { border-top: 1px solid var(--rule); }
-.faq details:last-child { border-bottom: 1px solid var(--rule); }
-.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: var(--s-300); padding: var(--s-200) 0; font-size: 18px; line-height: 28px; font-weight: 600; border-radius: 4px; }
+.faq { display: grid; gap: 10px; }
+.faq details { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-md); padding: 0 20px; }
+.faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-weight: 700; display: flex; justify-content: space-between; gap: 16px; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary svg { flex: none; width: 20px; height: 20px; transition: transform 500ms var(--ease); }
-.faq details[open] summary svg { transform: rotate(45deg); }
-.faq .a { padding: 0 0 var(--s-300); max-width: var(--measure); color: var(--text-2); }
-.faq .a ol { margin: 0; padding-left: var(--s-300); }
+.faq summary::after { content: "+"; font-weight: 800; color: var(--caramel); }
+.faq details[open] summary::after { content: "–"; }
+.faq .a { padding: 0 0 16px; color: var(--muted); font-size: 0.95rem; }
+.faq .a p { margin: 0 0 8px; } .faq .a ol { margin: 0; padding-left: 20px; }
 
-/* final call */
-.last { padding-top: var(--s-900); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-400) var(--s-700); align-items: end; }
-.board.small { padding: var(--s-300) var(--s-400); box-shadow: inset 0 0 0 8px var(--signal), inset 0 0 0 11px var(--ink), 0 2px 0 rgba(0,0,0,.18); }
-.board.small .l1 { display: block; font-size: 48px; line-height: 64px; font-weight: 700; }
-.board.small .l2 { display: block; font-size: 36px; line-height: 40px; font-weight: 700; font-variation-settings: "wdth" 115; }
-.last .posts { height: 40px; padding: 0 16%; }
+/* footer */
+footer { border-top: 1px solid var(--rule); padding: 44px 0 60px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; color: var(--muted); font-size: 0.9rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
+footer a { color: var(--ink); font-weight: 700; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
 
-@media (max-width: 1023px) {
-  .board.big .scripts { font-size: 60px; line-height: 88px; }
-  .board.big .roman { font-size: 72px; line-height: 72px; }
-  .board.big .height { position: static; margin-top: var(--s-100); text-align: left; }
-  .intro, .split, .last, .meet-demo { grid-template-columns: minmax(0, 1fr); }
-  .call, .files-box { min-height: 0; }
-  .steps { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 767px) {
-  .hero { padding-top: var(--s-400); }
-  .board.big { padding: var(--s-300) var(--s-400) var(--s-300); }
-  section.block, section.tagline, section.last { padding-top: var(--s-800); }
-  .band { padding: var(--s-700) 0; margin-top: var(--s-800); }
-  .try { grid-template-columns: minmax(0, 1fr); margin-top: var(--s-600); }
-  .pick { flex-direction: row; flex-wrap: wrap; }
-  .pick legend { width: 100%; }
-  .pick label { padding: var(--s-50) var(--s-100); }
-  .pick label small { display: none; }
-  .note .text { font-size: 20px; line-height: 36px; }
-  .chord kbd { min-width: 56px; padding: var(--s-75) var(--s-100) var(--s-50); }
-  .chord kbd.space { min-width: 112px; }
-  .gets { grid-template-columns: minmax(0, 1fr); }
-  .gets dd { border-top: 0; padding-top: 0; }
-  .gets dt:last-of-type { border-bottom: 0; }
-  .tongues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tongues b { font-size: 24px; line-height: 40px; }
-  .board.small .l1 { font-size: 36px; line-height: 48px; }
-  .board.small .l2 { font-size: 30px; line-height: 36px; }
-}
-@media (max-width: 559px) {
-  .board.big { padding: var(--s-300) var(--s-300) var(--s-200); }
-  .board.big .scripts { gap: var(--s-100); font-size: 36px; line-height: 56px; }
-  .board.big .roman { font-size: 60px; line-height: 60px; letter-spacing: .02em; }
+@media (max-width: 940px) {
+  .hero, .section-top, .bento-grid, .workflow-grid, .studio-grid { grid-template-columns: 1fr; }
+  .stage-card { box-shadow: 6px 6px 0 var(--espresso); }
+  .nav-links { display: none; }
+  .files li { flex-direction: column; align-items: flex-start; }
 }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="pour-backdrop" aria-hidden="true"></div>
+<div class="pour-thread" aria-hidden="true"></div>
 
-<header class="nav">
-  <nav class="nav-bar" aria-label="Main">
-    <a class="mark" href="#top" aria-label="Kaapi home"><i aria-hidden="true"></i>Kaapi</a>
-    <div class="links">
-      <a href="#how">How it works</a>
-      <a href="#meetings">Meetings</a>
+<header>
+  <div class="container nav">
+    <a class="brand" href="#top" aria-label="Kaapi home"><span class="brand-mark" aria-hidden="true" lang="kn">ಕ</span><span>Kaapi</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#capabilities">Capabilities</a>
+      <a href="#workflows">Dictation &amp; meetings</a>
       <a href="#languages">Languages</a>
       <a href="#faq">Questions</a>
-    </div>
-    <a class="btn sm" href="#download" data-primary>Download</a>
-  </nav>
+    </nav>
+    <a class="btn btn-espresso" href="#download" data-primary>Download</a>
+  </div>
 </header>
 
-<main id="main">
-  <div class="wrap hero" id="top">
-    <div role="img" aria-label="A yellow railway station name board reading Kaapi in Kannada, Telugu, Tamil and English">
-      <div class="board big" aria-hidden="true">
-        <span class="bolt"></span><span class="bolt"></span>
-        <div class="scripts"><span lang="kn">ಕಾಫಿ</span><span lang="te">కాఫీ</span><span lang="ta">காபி</span></div>
-        <span class="roman">KAAPI</span>
-        <div class="height">Works offline<br>No account</div>
+<main class="container" id="main">
+  <section class="hero" id="top">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Offline • Free • Open source</div>
+      <h1>A steady pour of voice into <span class="editorial-serif">every cursor</span> &amp; meeting.</h1>
+      <p class="hero-lead">
+        Hold a key, speak, let go: Kaapi types what you said wherever your cursor is. Turn it on for a call and it writes the meeting down too.
+        Kannada, Telugu, Tamil, Malayalam, Hindi, English and more, recognised by a compact speech model that runs on your own computer.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="#download" data-primary data-primary-main>Download Kaapi</a>
+        <button class="btn btn-outline" id="demoStreamBtn" type="button">Play a sample</button>
       </div>
-      <div class="posts" aria-hidden="true"><i></i><i></i></div>
-      <div class="ground"></div>
+      <p class="hero-note" data-primary-note>For Mac, Windows and Linux. No account, no internet needed after install.</p>
+      <div class="lang-bar" role="tablist" aria-label="Sample language">
+        <button class="lang-pill active" data-lang="kn" role="tab" aria-selected="true" lang="kn">ಕನ್ನಡ Kannada</button>
+        <button class="lang-pill" data-lang="te" role="tab" aria-selected="false" lang="te">తెలుగు Telugu</button>
+        <button class="lang-pill" data-lang="ta" role="tab" aria-selected="false" lang="ta">தமிழ் Tamil</button>
+        <button class="lang-pill" data-lang="ml" role="tab" aria-selected="false" lang="ml">മലയാളം Malayalam</button>
+        <button class="lang-pill" data-lang="hi" role="tab" aria-selected="false" lang="hi">हिन्दी Hindi</button>
+        <button class="lang-pill" data-lang="en" role="tab" aria-selected="false">English</button>
+      </div>
     </div>
 
-    <div class="intro">
+    <div class="stage-card" id="stageCard">
+      <div class="stage-header">
+        <div class="mode-switch" role="group" aria-label="Sample">
+          <button class="mode-btn active" data-mode="dictation" type="button">Dictation</button>
+          <button class="mode-btn" data-mode="meeting" type="button">Meeting</button>
+        </div>
+        <span class="stage-status" id="stageStatus">Ready • on this computer</span>
+      </div>
+      <div class="scope-row">
+        <span id="targetLabel">Typing at your cursor</span>
+        <div class="oscilloscope" id="oscilloscope" aria-hidden="true"></div>
+      </div>
+      <div class="transcript-box">
+        <div class="transcript-text" id="transcriptText" aria-live="polite"><span class="caret" aria-hidden="true"></span></div>
+        <div class="transcript-meta">
+          <span id="romanGloss"></span>
+          <span>tinyasr, offline</span>
+        </div>
+      </div>
+      <div class="controls-grid">
+        <button class="ptt-trigger" id="pttTrigger" type="button"><span>Hold to speak</span></button>
+        <button class="reset-btn" id="resetBtn" type="button">Clear</button>
+      </div>
+      <div class="feedback-note" id="feedbackNote">This page plays written samples (hold the button, or Space when it's focused). The app listens to your microphone, on your computer.</div>
+    </div>
+  </section>
+
+  <section class="editorial-section" id="capabilities">
+    <div class="section-top">
       <div>
-        <h1 class="heading-1">Speak in your language.<br>Kaapi types it for you.</h1>
-        <p class="lede body-7">Hold a shortcut, say what you want to write, and it appears where your cursor is, in Kannada, Telugu, Tamil, Malayalam, Hindi and eight more languages. It writes down your meetings too. Everything runs on your own computer.</p>
+        <h2>Everything voice can do, <span class="serif-accent">brewed locally.</span></h2>
+        <p class="section-desc">A quick reply at your cursor or a full team call: recognition happens on your computer, so it is fast, private, and works on a train with no signal.</p>
       </div>
-      <div class="get">
-        <a class="btn lg" href="#download" data-primary data-primary-main>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
-          <span>Download Kaapi</span>
-        </a>
-        <div class="proof caption-2 muted"><span data-primary-note>Free for Mac, Windows and Linux</span><span>No account. No internet needed after install.</span></div>
+      <div class="art-frame">
+        <svg viewBox="0 0 640 250" role="img" aria-label="A desk with a studio microphone, a sound wave and a note card">
+          <rect x="0" y="0" width="640" height="250" rx="14" fill="#F6F1E7"/>
+          <circle cx="515" cy="66" r="54" fill="#EAB308" opacity="0.22"/>
+          <circle cx="135" cy="185" r="68" fill="#C87D32" opacity="0.14"/>
+          <rect x="44" y="182" width="552" height="10" rx="5" fill="#181310"/>
+          <rect x="76" y="192" width="488" height="28" rx="8" fill="#EFE8DA" stroke="#181310" stroke-opacity="0.15"/>
+          <g fill="#C87D32">
+            <rect x="266" y="96" width="6" height="44" rx="3"/><rect x="280" y="76" width="6" height="84" rx="3"/>
+            <rect x="294" y="58" width="6" height="120" rx="3" fill="#181310"/><rect x="308" y="84" width="6" height="68" rx="3"/>
+            <rect x="322" y="64" width="6" height="108" rx="3" fill="#EAB308"/><rect x="336" y="88" width="6" height="60" rx="3"/>
+            <rect x="350" y="72" width="6" height="92" rx="3" fill="#181310"/><rect x="364" y="94" width="6" height="48" rx="3"/>
+            <rect x="378" y="106" width="6" height="24" rx="3"/>
+          </g>
+          <line x1="154" y1="182" x2="154" y2="128" stroke="#181310" stroke-width="5" stroke-linecap="round"/>
+          <rect x="132" y="54" width="44" height="72" rx="22" fill="#FFFDF9" stroke="#181310" stroke-width="4"/>
+          <line x1="142" y1="74" x2="166" y2="74" stroke="#181310" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="142" y1="86" x2="166" y2="86" stroke="#181310" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="142" y1="98" x2="166" y2="98" stroke="#181310" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="434" y="62" width="154" height="98" rx="14" fill="#FFFDF9" stroke="#181310" stroke-width="2.5"/>
+          <circle cx="456" cy="84" r="6" fill="#EAB308"/>
+          <rect x="470" y="79" width="96" height="9" rx="4.5" fill="#181310" opacity="0.85"/>
+          <rect x="452" y="104" width="116" height="7" rx="3.5" fill="#5E534A" opacity="0.45"/>
+          <rect x="452" y="120" width="92" height="7" rx="3.5" fill="#5E534A" opacity="0.45"/>
+          <rect x="452" y="136" width="104" height="7" rx="3.5" fill="#C87D32" opacity="0.7"/>
+        </svg>
       </div>
     </div>
-  </div>
+    <div class="bento-grid">
+      <article class="feature-card">
+        <span class="card-kicker">01 • Dictation</span>
+        <h3>Types where your cursor blinks</h3>
+        <p>Hold ⌥ Option (Ctrl+Space on Windows and Linux) in Gmail, WhatsApp Web, Docs, Word, Notes or your editor. Let go and the text lands at the cursor, in the right script, with your clipboard put back.</p>
+      </article>
+      <article class="feature-card">
+        <span class="card-kicker">02 • Meetings</span>
+        <h3>Notices your calls and writes them down</h3>
+        <p>When Zoom, Teams, a Slack huddle or Google Meet starts, Kaapi offers to record. Your mic is <b>You</b>, the call audio is <b>Them</b>, the transcript appears live, and it saves as Markdown and subtitle files when the call ends. No bot joins.</p>
+      </article>
+      <article class="feature-card">
+        <span class="card-kicker">03 • Tiny speech engine</span>
+        <h3>Compact models, quick on any laptop</h3>
+        <p>Powered by tinyasr: 30 to 37 MB per language pack, a long sentence ready in under a second on an ordinary processor, and the model freed from memory when you stop talking.</p>
+      </article>
+      <article class="feature-card">
+        <span class="card-kicker">04 • Your words, your way</span>
+        <h3>Vocabulary, history and paste again</h3>
+        <p>Teach it names it mishears, find and edit past dictations, and press ⌥⇧V to paste the last one again. Everything stays in files on your computer.</p>
+      </article>
+    </div>
+  </section>
 
-  <section class="wrap block" aria-labelledby="why-h">
-    <div class="split">
-      <h2 class="heading-3" id="why-h">Your laptop never learned your language</h2>
+  <section class="editorial-section" id="workflows">
+    <div class="section-top single">
       <div>
-        <p class="body-8">Writing Kannada, Telugu or Tamil on a computer usually means a transliteration tool, a phonetic keyboard layout you have to memorise, or typing on your phone and sending the message to yourself.</p>
-        <p class="body-8">Kaapi skips all of that. You talk, it writes in the right script, and the text lands in whatever you were typing in. Your voice never leaves the machine.</p>
+        <h2>Flows like a morning <span class="serif-accent">pour-over.</span></h2>
+        <p class="section-desc">One offline engine, two ways to use it: quick bursts at your cursor for everyday writing, and continuous capture when a call is on.</p>
+      </div>
+    </div>
+    <div class="workflow-grid">
+      <div class="workflow-panel">
+        <span class="card-kicker">Dictation</span>
+        <h3>Hold, speak, let go</h3>
+        <p>For replies, emails, search boxes and notes, wherever speed matters.</p>
+        <ul class="step-list">
+          <li><span class="step-badge">1</span><span>Click into any text box and hold <b>⌥ Option</b> (Ctrl+Space on Windows and Linux).</span></li>
+          <li><span class="step-badge">2</span><span>Speak in Kannada, Telugu, Tamil, Malayalam, Hindi, English or another language you set.</span></li>
+          <li><span class="step-badge">3</span><span>Let go. The words are typed at your cursor. Double-tap to keep talking hands-free; Esc cancels.</span></li>
+        </ul>
+      </div>
+      <div class="workflow-panel dark-panel">
+        <span class="card-kicker">Meetings</span>
+        <h3>Calls, written down</h3>
+        <p>For standups, interviews and calls where you want a clean record afterwards.</p>
+        <ul class="step-list">
+          <li><span class="step-badge">1</span><span>Join your call as usual. Kaapi notices it and asks "Record?" (or records by itself, if you choose).</span></li>
+          <li><span class="step-badge">2</span><span>You and the others are transcribed live, side by side, on your computer. Pause or mute any time.</span></li>
+          <li><span class="step-badge">3</span><span>When the call ends, the meeting is saved as <b>meeting.md</b>, <b>.srt</b> and <b>.vtt</b>. Audio is never kept.</span></li>
+        </ul>
+        <div class="service-chips" aria-label="Calls Kaapi notices"><span>Zoom</span><span>Microsoft Teams</span><span>Slack huddles</span><span>Google Meet</span><span>FaceTime</span><span>Webex</span><span>Discord</span><span>WhatsApp</span></div>
       </div>
     </div>
   </section>
 
-  <div class="band" id="how">
-    <section class="wrap" aria-labelledby="how-h">
-      <h2 class="heading-3" id="how-h">How it works</h2>
-      <ol class="steps">
-        <li><div><b>Pick your language</b><span>Choose it once in Kaapi. Switch any time from the menu bar or tray icon.</span></div></li>
-        <li><div><b>Hold the shortcut and talk</b><span>Hold <span class="kbd">⌥ Option</span> on a Mac, or <span class="kbd">Ctrl</span> <span class="kbd">Space</span> on Windows and Linux, and speak normally. Double-tap it to keep recording hands-free. A small bar shows it's listening.</span></div></li>
-        <li><div><b>Let go</b><span>The words are pasted where your cursor is, and your clipboard goes back to what it was.</span></div></li>
-      </ol>
-
-      <div class="try" id="try">
-        <h3 class="heading-5">Try it here</h3>
-        <fieldset class="pick">
-          <legend class="caption-2 muted">Language</legend>
-          <label><input type="radio" name="lang" value="kn" checked><span lang="kn">ಕನ್ನಡ</span><small class="caption-2 muted">Kannada</small></label>
-          <label><input type="radio" name="lang" value="te"><span lang="te">తెలుగు</span><small class="caption-2 muted">Telugu</small></label>
-          <label><input type="radio" name="lang" value="ta"><span lang="ta">தமிழ்</span><small class="caption-2 muted">Tamil</small></label>
-          <label><input type="radio" name="lang" value="ml"><span lang="ml">മലയാളം</span><small class="caption-2 muted">Malayalam</small></label>
-          <label><input type="radio" name="lang" value="hi"><span lang="hi">हिन्दी</span><small class="caption-2 muted">Hindi</small></label>
-        </fieldset>
-        <div class="desk">
-          <div class="note">
-            <div class="bar caption-2"><span>Message to Amma</span><span id="count">0 words</span></div>
-            <div class="text empty" id="out" data-empty="Hold the keys below to start" aria-live="polite"></div>
-            <div class="gloss caption-2 muted" id="gloss"></div>
-            <div class="pill" id="pill" aria-hidden="true"><span class="lv" id="lv"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="pillText">Listening</span></div>
-          </div>
-          <div class="keys">
-            <button class="chord" id="chord" type="button" aria-label="Hold to dictate a sample sentence"><kbd data-mac>⌥ Option</kbd><kbd data-pc>Ctrl</kbd><kbd class="space" data-pc>Space</kbd></button>
-            <p class="caption-2 muted">Hold, then let go. This page plays sample sentences. The app listens to your microphone.</p>
-          </div>
-        </div>
+  <section class="editorial-section" id="languages">
+    <div class="section-top single">
+      <div>
+        <h2>Thirteen languages, <span class="serif-accent">eight in the box.</span></h2>
+        <p class="section-desc">Kaapi writes each language in its own script. The ones below in solid cards come with the installer; the others download once from inside the app, then work offline too.</p>
       </div>
-    </section>
-  </div>
-
-  <section class="wrap block" aria-labelledby="get-h">
-    <h2 class="heading-3" id="get-h">What you get</h2>
-    <dl class="gets">
-      <dt>The right script, straight away</dt>
-      <dd class="body-8">Kaapi writes Kannada, Telugu, Tamil, Malayalam and the rest in their own script. Nothing to convert or fix letter by letter afterwards.</dd>
-      <dt>It works in the apps you already use</dt>
-      <dd class="body-8">Gmail, WhatsApp Web, Google Docs, Word, Notes, your code editor. If there's a cursor, Kaapi can type there.</dd>
-      <dt>Your voice stays with you</dt>
-      <dd class="body-8">Speech is turned into text on your computer. There's no account, no server and no tracking, so it also works on a train with no signal.</dd>
-      <dt>Quick on an ordinary laptop</dt>
-      <dd class="body-8">A long sentence is ready in under a second on a normal processor. No graphics card, no subscription.</dd>
-      <dt>Free and open source</dt>
-      <dd class="body-8">Licensed under the GNU GPL v3. Read the code, change it, share it with your family.</dd>
-    </dl>
-  </section>
-
-  <div class="band meet" id="meetings">
-    <section class="wrap" aria-labelledby="meet-h">
-      <div class="meet-head">
-        <h2 class="heading-3" id="meet-h">Meetings, written down in the language you spoke</h2>
-        <span class="soon">New in version 0.2</span>
-      </div>
-      <p class="meet-lede body-8">Kaapi records your call from your own computer: your microphone as <b>You</b>, everyone else as <b>Them</b>. No bot joins and nobody has to let anyone in. The transcript appears while people talk, and the meeting is saved as files you keep.</p>
-
-      <fieldset class="meet-pick">
-        <legend class="caption-2 muted">Sample meeting language</legend>
-        <label><input type="radio" name="mlang" value="kn" checked><span lang="kn">ಕನ್ನಡ</span><small class="caption-2 muted">Kannada</small></label>
-        <label><input type="radio" name="mlang" value="te"><span lang="te">తెలుగు</span><small class="caption-2 muted">Telugu</small></label>
-        <label><input type="radio" name="mlang" value="ta"><span lang="ta">தமிழ்</span><small class="caption-2 muted">Tamil</small></label>
-        <label><input type="radio" name="mlang" value="ml"><span lang="ml">മലയാളം</span><small class="caption-2 muted">Malayalam</small></label>
-        <label><input type="radio" name="mlang" value="hi"><span lang="hi">हिन्दी</span><small class="caption-2 muted">Hindi</small></label>
-      </fieldset>
-
-      <div class="meet-keys">
-        <button class="btn" id="mPlay" type="button">Play sample meeting</button>
-        <button class="btn ghost" id="mPause" type="button" hidden>Pause</button>
-        <p class="caption-2 muted">This page plays a written example. The app transcribes your real call, on your computer.</p>
-      </div>
-
-      <div class="meet-demo">
-        <div class="call" aria-label="Sample meeting recording">
-          <div class="call-top">
-            <span class="rec" id="mRec"><i aria-hidden="true"></i><span id="mClock">00:00</span></span>
-            <span class="ttl caption-2">Weekly standup</span>
-            <span class="caption-2 muted" id="mState">Ready</span>
-          </div>
-          <div class="meters" aria-hidden="true">
-            <b>You</b><div class="meter"><i id="mYou"></i></div>
-            <b>Them</b><div class="meter them"><i id="mThem"></i></div>
-          </div>
-          <div class="lines" id="mLines" aria-live="polite"><p class="empty">Press <b>Play sample meeting</b> to hear a short standup turn into a transcript.</p></div>
-        </div>
-        <div class="files-box">
-          <div class="files-tabs" role="tablist">
-            <button role="tab" aria-selected="true" data-file="md">meeting.md</button>
-            <button role="tab" aria-selected="false" data-file="srt">meeting.srt</button>
-          </div>
-          <div class="files-path" id="mPath">Documents / Kaapi Meetings</div>
-          <div class="wait" id="mWait">When the meeting ends, Kaapi saves it here as Markdown and subtitles.</div>
-          <pre id="mFile" hidden></pre>
-        </div>
-      </div>
-      <dl class="gets meet-gets">
-        <dt>No bot in the call</dt>
-        <dd class="body-8">Kaapi listens through your computer's own sound, so it works with Zoom, Google Meet, Microsoft Teams, Slack huddles, and conversations in the room.</dd>
-        <dt>You and Them, kept apart</dt>
-        <dd class="body-8">Your microphone and the call audio are recorded side by side, so the transcript shows who said what.</dd>
-        <dt>Live, in your language</dt>
-        <dd class="body-8">Lines appear a moment after each person finishes, in Kannada, Telugu, Tamil, Malayalam, Hindi and eight more languages.</dd>
-        <dt>Files you own</dt>
-        <dd class="body-8">Each meeting is a folder with a Markdown transcript and subtitle files. Paste it into your notes, share it, or open it in any editor.</dd>
-        <dt>Nothing leaves your computer</dt>
-        <dd class="body-8">No account, no upload, and no audio is kept. Choose whether meetings delete themselves after a day, a week, a month, or never.</dd>
-        <dt>Pause and mute</dt>
-        <dd class="body-8">Pause for a private moment, or mute your microphone while the call is still recorded.</dd>
-      </dl>
-      <p class="caption-2 muted" style="margin-top: var(--s-300)">After that: notes summarised on your computer, action items, templates and search. See the <a href="{{GH}}/blob/main/docs/project/roadmap.md">roadmap</a>.</p>
-    </section>
-  </div>
-
-  <section class="wrap tagline" aria-label="In short">
-    <p class="heading-2" id="tagline">Talk the way you talk at home. Kaapi writes it down in your own script, on your own computer.</p>
-  </section>
-
-  <section class="wrap block" id="languages" aria-labelledby="lang-h">
-    <h2 class="heading-3" id="lang-h">Thirteen languages</h2>
+    </div>
     <ul class="tongues">
-      <li><b lang="kn">ಕನ್ನಡ</b><span class="muted">Kannada</span></li>
-      <li><b lang="te">తెలుగు</b><span class="muted">Telugu</span></li>
-      <li><b lang="ta">தமிழ்</b><span class="muted">Tamil</span></li>
-      <li><b lang="ml">മലയാളം</b><span class="muted">Malayalam</span></li>
-      <li><b lang="hi">हिन्दी</b><span class="muted">Hindi</span></li>
-      <li><b lang="mr">मराठी</b><span class="muted">Marathi</span></li>
-      <li><b lang="ur" dir="rtl">اردو</b><span class="muted">Urdu</span></li>
-      <li><b>English</b><span class="muted">English</span></li>
-      <li class="later"><b lang="bn">বাংলা</b><span class="muted">Bengali</span></li>
-      <li class="later"><b lang="gu">ગુજરાતી</b><span class="muted">Gujarati</span></li>
-      <li class="later"><b lang="pa">ਪੰਜਾਬੀ</b><span class="muted">Punjabi</span></li>
-      <li class="later"><b lang="or">ଓଡ଼ିଆ</b><span class="muted">Odia</span></li>
-      <li class="later"><b lang="as">অসমীয়া</b><span class="muted">Assamese</span></li>
+      <li><b lang="kn">ಕನ್ನಡ</b><span>Kannada</span></li>
+      <li><b lang="te">తెలుగు</b><span>Telugu</span></li>
+      <li><b lang="ta">தமிழ்</b><span>Tamil</span></li>
+      <li><b lang="ml">മലയാളം</b><span>Malayalam</span></li>
+      <li><b lang="hi">हिन्दी</b><span>Hindi</span></li>
+      <li><b lang="mr">मराठी</b><span>Marathi</span></li>
+      <li><b lang="ur" dir="rtl">اردو</b><span>Urdu</span></li>
+      <li><b>English</b><span>English</span></li>
+      <li class="later"><b lang="bn">বাংলা</b><span>Bengali</span></li>
+      <li class="later"><b lang="gu">ગુજરાતી</b><span>Gujarati</span></li>
+      <li class="later"><b lang="pa">ਪੰਜਾਬੀ</b><span>Punjabi</span></li>
+      <li class="later"><b lang="or">ଓଡ଼ିଆ</b><span>Odia</span></li>
+      <li class="later"><b lang="as">অসমীয়া</b><span>Assamese</span></li>
     </ul>
-    <div class="legend caption-2 muted"><span><i></i>Included in the download</span><span><i class="thin"></i>Added from inside the app, about 30 MB each, once</span></div>
+    <div class="legend"><span><i></i>Comes with Kaapi</span><span><i class="thin"></i>Added from inside the app, about 35 MB, once</span></div>
   </section>
 
-  <section class="wrap block" id="download" aria-labelledby="dl-h">
-    <h2 class="heading-3" id="dl-h">Download</h2>
+  <section class="editorial-section" id="keys">
+    <div class="studio-grid">
+      <div class="studio-card">
+        <span class="card-kicker">Shortcuts</span>
+        <h3>The same keys as Hex</h3>
+        <p>Pick your computer to see its dictation shortcut. Change any of them in Kaapi's settings, including a single key such as Right ⌥.</p>
+        <div class="os-selector" role="group" aria-label="Your computer">
+          <button class="os-btn active" data-os="macos" type="button">Mac</button>
+          <button class="os-btn" data-os="windows" type="button">Windows</button>
+          <button class="os-btn" data-os="linux" type="button">Linux</button>
+        </div>
+        <div class="keycap-stage" id="keycapStage"></div>
+        <ul class="key-list" id="keyList"></ul>
+      </div>
+      <div class="studio-card">
+        <span class="card-kicker">Small by design</span>
+        <h3>Everything stays on your computer</h3>
+        <p>No account, no server, no tracking.</p>
+        <div class="spec-rows">
+          <div class="spec-item"><span class="spec-label">Speech engine</span><span class="spec-val">tinyasr, on your computer</span></div>
+          <div class="spec-item"><span class="spec-label">Internet</span><span class="spec-val">Only to download</span></div>
+          <div class="spec-item"><span class="spec-label">Language packs</span><span class="spec-val">30–37 MB each</span></div>
+          <div class="spec-item"><span class="spec-label">Modes</span><span class="spec-val">Dictation &amp; meetings</span></div>
+          <div class="spec-item"><span class="spec-label">Computers</span><span class="spec-val">macOS 13+, Windows 10/11, Linux</span></div>
+          <div class="spec-item"><span class="spec-label">Licence</span><span class="spec-val">Free, GPL-3.0</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="editorial-section" id="download">
+    <div class="section-top single">
+      <div>
+        <h2>Download <span class="serif-accent">Kaapi.</span></h2>
+        <p class="section-desc">Free, for every computer. Your system is highlighted.</p>
+      </div>
+    </div>
     <ul class="files" id="files">
       <li data-kind="mac"><div><strong>Mac</strong><small>Apple chip or Intel, macOS 13 or later</small></div><span class="skel" aria-hidden="true"></span></li>
-      <li data-kind="win-exe"><div><strong>Windows</strong><small>Windows 10 or 11, 64 bit installer</small></div><span class="skel" aria-hidden="true"></span></li>
+      <li data-kind="win-exe"><div><strong>Windows</strong><small>Windows 10 or 11, 64-bit installer</small></div><span class="skel" aria-hidden="true"></span></li>
       <li data-kind="win-msi"><div><strong>Windows MSI package</strong><small>For computers managed by an IT team</small></div><span class="skel" aria-hidden="true"></span></li>
       <li data-kind="lin-app"><div><strong>Linux AppImage</strong><small>Runs on most distributions</small></div><span class="skel" aria-hidden="true"></span></li>
       <li data-kind="lin-deb"><div><strong>Linux .deb</strong><small>Ubuntu, Debian, Mint</small></div><span class="skel" aria-hidden="true"></span></li>
       <li data-kind="lin-rpm"><div><strong>Linux .rpm</strong><small>Fedora, openSUSE</small></div><span class="skel" aria-hidden="true"></span></li>
     </ul>
-    <p class="caption-2 muted" id="release" style="margin-top: var(--s-200)"></p>
+    <p class="release-note" id="release"></p>
   </section>
 
-  <section class="wrap block" id="faq" aria-labelledby="faq-h">
-    <h2 class="heading-3" id="faq-h">Questions</h2>
+  <section class="editorial-section" id="faq">
+    <div class="section-top single"><div><h2>Questions</h2></div></div>
     <div class="faq">
-      <details><summary>Is it really free?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Yes. Kaapi is open source under the GNU GPL v3. There is no paid version, no trial and no account.</p></div></details>
-      <details><summary>Does it need the internet?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Only to download it. Kannada, Telugu, Tamil, Malayalam, Hindi, Marathi, Urdu and English are included in the installer. Other languages download once from inside the app, then they work offline too.</p></div></details>
-      <details><summary>How accurate is it?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Clear speech in a quiet room comes out well. Names, English words and noisy rooms are where mistakes happen, so read it over before you send something important.</p></div></details>
-      <details><summary>Can I mix English words into my Kannada, Telugu or Tamil?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Not well yet. Each recording is recognised in the one language you picked. Mixed sentences are on the list of things to improve.</p></div></details>
-      <details><summary>Which apps can it type into?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Any app with a text cursor: browsers, email, chat, documents, notes and code editors. Kaapi copies the text, presses paste for you, then restores what was on your clipboard before.</p></div></details>
-      <details><summary>Does Kaapi join my video call?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>No. Meetings record from your own computer: your microphone and the sound your computer plays. Nothing appears in the call. On a Mac, macOS asks for the Screen Recording permission because that is how it lets apps hear system sound; Kaapi never captures your screen.</p></div></details>
-      <details><summary>Should I tell people I'm recording?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Yes. Ask before you record, and say what the transcript is for. Rules about recording conversations differ between countries and workplaces.</p></div></details>
-      <details><summary>Mac: it says Kaapi can't be opened<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Until Kaapi is notarized by Apple, macOS shows this the first time.</p><ol><li>Drag Kaapi into Applications.</li><li>Hold Control and click Kaapi, then choose Open.</li><li>Choose Open again. You only do this once.</li></ol></div></details>
-      <details><summary>Mac: why does it ask for Microphone and Accessibility?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Microphone lets it hear you. Accessibility lets it press paste for you so the text lands at your cursor. Without Accessibility, Kaapi still copies the text and you paste it yourself.</p></div></details>
-      <details><summary>The text shows up in Kaapi but not in my app<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>On a Mac, open System Settings, then Privacy and Security, then Accessibility. Remove Kaapi with the minus button, add it again and restart Kaapi. This usually happens after installing a new version.</p></div></details>
-      <details><summary>Windows: "Windows protected your PC"<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>The installer isn't code signed yet. Choose More info, then Run anyway.</p></div></details>
-      <details><summary>Linux: the shortcut does nothing<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Global shortcuts work on X11. On Wayland, start and stop from the tray icon, or bind a key to Kaapi in your desktop's keyboard settings.</p></div></details>
-      <details><summary>Can I change the shortcut?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Yes, in Kaapi's settings. You can also switch between holding the keys while you talk and tapping once to start and again to stop.</p></div></details>
-      <details><summary>How can I help?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Use it and tell us where it gets words wrong. Bug reports, translations and code are all welcome on <a href="{{GH}}">GitHub</a>.</p></div></details>
-    </div>
-  </section>
-
-  <section class="wrap last" aria-labelledby="last-h">
-    <div>
-      <div class="board small" aria-hidden="true"><span class="bolt"></span><span class="bolt"></span><span class="l1" lang="kn">ಮುಂದಿನ ನಿಲ್ದಾಣ</span><span class="l2">Next stop</span></div>
-      <div class="posts" aria-hidden="true"><i></i><i></i></div>
-      <div class="ground"></div>
-    </div>
-    <div class="get">
-      <h2 class="heading-3" id="last-h">Next stop: your own words</h2>
-      <a class="btn lg" href="#download" data-primary>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
-        <span>Download Kaapi</span>
-      </a>
-      <div class="proof caption-2 muted"><span data-primary-note>Free for Mac, Windows and Linux</span><span>No account. No internet needed after install.</span></div>
+      <details><summary>Is it really free?</summary><div class="a"><p>Yes. Kaapi is open source under the GNU GPL v3. No paid version, no trial, no account.</p></div></details>
+      <details><summary>Does it need the internet?</summary><div class="a"><p>Only to download it. Eight languages are included; others download once from inside the app, then they work offline too.</p></div></details>
+      <details><summary>Does Kaapi join my video call?</summary><div class="a"><p>No. It records from your own computer: your microphone and the sound your computer plays. Nothing appears in the call. Ask people before you record, and say what the transcript is for.</p></div></details>
+      <details><summary>Which calls does Kaapi notice?</summary><div class="a"><p>Zoom, Microsoft Teams, FaceTime, Webex, Discord, Slack huddles, WhatsApp, Telegram, Signal, and Google Meet or Teams in Chrome, Edge, Firefox, Safari, Arc or Brave. This works on macOS 14.2 and later and on Linux with PipeWire. On Windows, start a recording from Meetings or the tray for now.</p></div></details>
+      <details><summary>Mac: "Kaapi can't be opened"</summary><div class="a"><p>Until Kaapi is notarized by Apple, macOS shows this the first time. In Applications, hold Control, click Kaapi, choose Open, then Open again. You do this once.</p></div></details>
+      <details><summary>Mac: which permissions, and why?</summary><div class="a"><p><b>Microphone</b> to hear you, <b>Accessibility</b> and <b>Input Monitoring</b> to see your shortcut, and on macOS 27.3 and later <b>System &amp; App Protection Override</b> (click ⓘ next to Kaapi) so it can paste. Kaapi's settings list any that are still off, with a button for each.</p></div></details>
+      <details><summary>Windows: "Windows protected your PC"</summary><div class="a"><p>The installer isn't code signed yet. Choose More info, then Run anyway.</p></div></details>
+      <details><summary>Linux: the shortcut does nothing</summary><div class="a"><p>The .deb and .rpm let Kaapi read the keyboard on X11 and Wayland. With the AppImage, run <code>sudo usermod -aG input $USER</code> once and log in again.</p></div></details>
+      <details><summary>How accurate is it?</summary><div class="a"><p>Clear speech in a quiet room comes out well. Names and noisy rooms are where mistakes happen; add names to Vocabulary and read important messages over before sending.</p></div></details>
+      <details><summary>How can I help?</summary><div class="a"><p>Use it and tell us where it gets words wrong. Bug reports, translations and code are welcome on <a href="{{GH}}">GitHub</a>.</p></div></details>
     </div>
   </section>
 </main>
 
-<footer class="wrap"><div class="foot caption-2 muted">
-  <span>Kaapi is free software under the GNU GPL v3. Speech recognition by <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>. Named after South Indian filter coffee.</span>
-  <nav aria-label="Footer"><a href="privacy.html">Privacy</a><a href="{{GH}}/blob/main/LICENSE">License</a><a href="{{GH}}">Source code</a><a href="{{GH}}/releases">All releases</a></nav>
-</div></footer>
+<footer class="container">
+  <div><strong>Kaapi</strong> — offline dictation &amp; meeting notes. Speech recognition by <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>.</div>
+  <nav aria-label="Footer"><a href="privacy.html">Privacy</a><a href="{{GH}}/blob/main/LICENSE">Licence</a><a href="{{GH}}">Source</a><a href="{{GH}}/releases">All releases</a></nav>
+</footer>
 
 <script>
-const REPO = "{{REPO}}", GH = "{{GH}}";
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function () {
+  const REPO = "{{REPO}}", GH = "{{GH}}";
+  const $ = (id) => document.getElementById(id);
 
-/* ---------- try it ---------- */
-const SAMPLES = {
-  kn: [["ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಹತ್ತು ಗಂಟೆಗೆ ಮೀಟಿಂಗ್ ಇದೆ.", "There's a meeting tomorrow at ten in the morning."],
-       ["ನಾನು ಇಪ್ಪತ್ತು ನಿಮಿಷದಲ್ಲಿ ಮನೆ ತಲುಪುತ್ತೇನೆ.", "I'll be home in twenty minutes."]],
-  te: [["రేపు ఉదయం పది గంటలకు మీటింగ్ ఉంది.", "There's a meeting tomorrow at ten in the morning."],
-       ["నేను ఇరవై నిమిషాల్లో ఇంటికి చేరుకుంటాను.", "I'll be home in twenty minutes."]],
-  ta: [["நாளை காலை பத்து மணிக்கு மீட்டிங் இருக்கு.", "There's a meeting tomorrow at ten in the morning."],
-       ["நான் இருபது நிமிடத்தில் வீட்டுக்கு வந்துவிடுவேன்.", "I'll be home in twenty minutes."]],
-  ml: [["നാളെ രാവിലെ പത്തു മണിക്ക് മീറ്റിംഗ് ഉണ്ട്.", "There's a meeting tomorrow at ten in the morning."],
-       ["ഞാൻ ഇരുപത് മിനിറ്റിനുള്ളിൽ വീട്ടിലെത്തും.", "I'll be home in twenty minutes."]],
-  hi: [["कल सुबह दस बजे मीटिंग है।", "There's a meeting tomorrow at ten in the morning."],
-       ["मैं बीस मिनट में घर पहुँच जाऊँगा।", "I'll be home in twenty minutes."]],
-};
-const NAMES = { kn: "Kannada", te: "Telugu", ta: "Tamil", ml: "Malayalam", hi: "Hindi" };
-const $ = id => document.getElementById(id);
-const out = $("out"), gloss = $("gloss"), pill = $("pill"), pillText = $("pillText"), chord = $("chord"), count = $("count");
-const bars = [...document.querySelectorAll("#lv i")];
-const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
-const graphemes = s => seg ? [...seg.segment(s)].map(x => x.segment) : Array.from(s);
-const turn = { kn: 0, te: 0, ta: 0, ml: 0, hi: 0 };
-let state = "idle", downAt = 0, meter = 0, typing = 0, autoStop = 0;
-const lang = () => document.querySelector('input[name="lang"]:checked').value;
-const caret = document.createElement("span"); caret.className = "caret";
-const words = () => { const n = out.textContent.trim().split(/\s+/).filter(Boolean).length; count.textContent = n === 1 ? "1 word" : n + " words"; };
+  // ---- sample stage: written samples, no microphone, nothing leaves the page ----
+  const SAMPLES = {
+    kn: { label: "Kannada", dictation: "ನನ್ನ ಹೆಸರು ಕಾಪಿ, ಇದು ಆಫ್‌ಲೈನ್ ಧ್ವನಿ ಟೈಪಿಂಗ್.", dictationGloss: "“My name is Kaapi, this is offline voice typing.”",
+          meeting: [["you", "ಸಭೆಯ ಮುಖ್ಯಾಂಶ: ಮುಂದಿನ ವಾರದ ಬಿಡುಗಡೆಗೆ ಪರೀಕ್ಷೆ ಮುಗಿಸೋಣ."], ["them", "ಸರಿ, ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಮುಗಿಸುತ್ತೇನೆ."]], meetingGloss: "“Let's finish testing for next week's release.” — “OK, I'll finish tomorrow morning.”" },
+    te: { label: "Telugu", dictation: "నా పేరు కాఫీ, ఇది ఆఫ్‌లైన్ వాయిస్ టైపింగ్.", dictationGloss: "“My name is Kaapi, this is offline voice typing.”",
+          meeting: [["you", "తదుపరి విడుదల కోసం పరీక్షను పూర్తి చేద్దాం."], ["them", "సరే, రేపు ఉదయం పూర్తి చేస్తాను."]], meetingGloss: "“Let's finish testing for the next release.” — “OK, I'll finish tomorrow morning.”" },
+    ta: { label: "Tamil", dictation: "என் பெயர் காபி, இது ஆஃப்லைன் குரல் தட்டச்சு.", dictationGloss: "“My name is Kaapi, this is offline voice typing.”",
+          meeting: [["you", "அடுத்த வெளியீட்டிற்கு சோதனையை முடிப்போம்."], ["them", "சரி, நாளை காலை முடிக்கிறேன்."]], meetingGloss: "“Let's finish testing for the next release.” — “OK, I'll finish tomorrow morning.”" },
+    ml: { label: "Malayalam", dictation: "എന്റെ പേര് കാപ്പി, ഇതൊരു ഓഫ്‌ലൈൻ വോയ്‌സ് ടൈപ്പിംഗ് ആണ്.", dictationGloss: "“My name is Kaapi, this is offline voice typing.”",
+          meeting: [["you", "അടുത്ത റിലീസിനായി പരിശോധന പൂർത്തിയാക്കാം."], ["them", "ശരി, നാളെ രാവിലെ തീർക്കാം."]], meetingGloss: "“Let's finish testing for the next release.” — “OK, I'll finish it tomorrow morning.”" },
+    hi: { label: "Hindi", dictation: "मेरा नाम काफ़ी है, यह ऑफ़लाइन वॉइस टाइपिंग है।", dictationGloss: "“My name is Kaapi, this is offline voice typing.”",
+          meeting: [["you", "अगले रिलीज़ के लिए टेस्टिंग पूरी करते हैं।"], ["them", "ठीक है, कल सुबह पूरा कर दूँगा।"]], meetingGloss: "“Let's finish testing for the next release.” — “OK, I'll finish it tomorrow morning.”" },
+    en: { label: "English", dictation: "My name is Kaapi, and this is offline voice typing.", dictationGloss: "Typed exactly where your cursor is.",
+          meeting: [["you", "Let's finish testing before next week's release."], ["them", "Sure, I'll wrap it up tomorrow morning."]], meetingGloss: "Saved as meeting.md, .srt and .vtt." },
+  };
 
-function start() {
-  if (state !== "idle") return;
-  state = "listening"; downAt = performance.now();
-  chord.classList.add("down");
-  pillText.textContent = "Listening in " + NAMES[lang()];
-  pill.classList.add("on");
-  meter = setInterval(() => bars.forEach(b => b.style.transform = "scaleY(" + (0.2 + Math.random() * 0.8).toFixed(2) + ")"), 90);
-}
-function release() {
-  if (state !== "listening") return;
-  chord.classList.remove("down");
-  if (performance.now() - downAt < 300) { clearTimeout(autoStop); autoStop = setTimeout(finish, 1400); }
-  else finish();
-}
-function finish() {
-  if (state !== "listening") return;
-  state = "typing"; clearInterval(meter);
-  bars.forEach(b => b.style.transform = "scaleY(.25)");
-  pillText.textContent = "Typing";
-  const l = lang(), [text, en] = SAMPLES[l][turn[l]++ % 2];
-  out.classList.remove("empty");
-  out.querySelectorAll(".old").forEach(n => n.remove());
-  const prev = out.querySelector(".new");
-  if (prev) { prev.className = "old"; prev.after(document.createTextNode(" ")); }
-  [...out.childNodes].forEach(n => { if (n.nodeType === 3 && !n.previousSibling) n.remove(); });
-  const span = document.createElement("span"); span.className = "new"; span.lang = l;
-  out.append(span, caret);
-  gloss.textContent = "";
-  const parts = graphemes(text);
-  const done = () => { state = "idle"; pill.classList.remove("on"); gloss.textContent = en; words(); };
-  if (reduce) { span.textContent = text; return done(); }
-  let i = 0;
-  typing = setInterval(() => { span.textContent += parts[i++]; if (i >= parts.length) { clearInterval(typing); done(); } }, 45);
-}
-chord.addEventListener("pointerdown", e => { e.preventDefault(); try { chord.setPointerCapture(e.pointerId); } catch (_) {} start(); });
-chord.addEventListener("pointerup", release);
-chord.addEventListener("pointercancel", release);
-chord.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
-chord.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); release(); } });
-// the real default shortcut works here too: hold Option on a Mac, Ctrl+Space elsewhere (as in Hex)
-const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent) && !/iPhone|iPad/i.test(navigator.userAgent);
-document.querySelectorAll(IS_MAC ? "#chord [data-pc]" : "#chord [data-mac]").forEach(k => k.remove());
-let altAlone = false;
-document.addEventListener("keydown", e => {
-  if (e.repeat) return;
-  if (IS_MAC && e.key === "Alt" && !e.metaKey && !e.ctrlKey && !e.shiftKey) { altAlone = true; start(); return; }
-  if (IS_MAC && altAlone && e.key !== "Alt") { altAlone = false; release(); return; } // Option+E: typing, not dictating
-  if (!IS_MAC && e.ctrlKey && e.code === "Space") { e.preventDefault(); start(); }
-});
-document.addEventListener("keyup", e => {
-  if (state !== "listening" || document.activeElement === chord) return;
-  if (IS_MAC ? e.key === "Alt" : (e.code === "Space" || e.key === "Control")) { altAlone = false; release(); }
-});
+  let lang = "kn", mode = "dictation", content = [], streamTimer = null, waveTimer = null;
+  const stageCard = $("stageCard"), stageStatus = $("stageStatus"), targetLabel = $("targetLabel"), transcriptText = $("transcriptText"),
+        romanGloss = $("romanGloss"), pttTrigger = $("pttTrigger"), oscilloscope = $("oscilloscope");
+  for (let i = 0; i < 20; i++) { const b = document.createElement("span"); b.className = "osc-bar"; oscilloscope.appendChild(b); }
+  const bars = Array.from(oscilloscope.children);
 
-/* ---------- meetings demo: a short standup, You and Them, typed as it would be transcribed ---------- */
-const MEET = {
-  kn: [["you", "ಎಲ್ಲರಿಗೂ ನಮಸ್ಕಾರ. ಇವತ್ತಿನ ಕೆಲಸದ ಬಗ್ಗೆ ಮಾತಾಡೋಣ."],
-       ["them", "ನಿನ್ನೆ ಡಿಸೈನ್ ಮುಗಿಸಿದೆ. ಇವತ್ತು ಟೆಸ್ಟಿಂಗ್ ಶುರು ಮಾಡ್ತೀನಿ."],
-       ["you", "ಸರಿ. ಶುಕ್ರವಾರದೊಳಗೆ ಮುಗಿಸಬಹುದಾ?"],
-       ["them", "ಹೌದು, ಶುಕ್ರವಾರ ಸಂಜೆ ಒಳಗೆ ಮುಗಿಸ್ತೀನಿ."]],
-  te: [["you", "అందరికీ నమస్కారం. ఈరోజు పని గురించి మాట్లాడుకుందాం."],
-       ["them", "నిన్న డిజైన్ పూర్తి చేశాను. ఈరోజు టెస్టింగ్ మొదలుపెడతాను."],
-       ["you", "సరే. శుక్రవారం లోపు పూర్తి చేయగలవా?"],
-       ["them", "అవును, శుక్రవారం సాయంత్రం లోపు పూర్తి చేస్తాను."]],
-  ta: [["you", "எல்லாருக்கும் வணக்கம். இன்னைக்கு வேலை பத்தி பேசலாம்."],
-       ["them", "நேத்து டிசைன் முடிச்சுட்டேன். இன்னைக்கு டெஸ்டிங் ஆரம்பிக்கிறேன்."],
-       ["you", "சரி. வெள்ளிக்கிழமைக்குள்ள முடிக்க முடியுமா?"],
-       ["them", "ஆமா, வெள்ளிக்கிழமை சாயங்காலத்துக்குள்ள முடிச்சுடுவேன்."]],
-  ml: [["you", "എല്ലാവർക്കും നമസ്കാരം. ഇന്നത്തെ ജോലിയെക്കുറിച്ച് സംസാരിക്കാം."],
-       ["them", "ഇന്നലെ ഡിസൈൻ തീർത്തു. ഇന്ന് ടെസ്റ്റിംഗ് തുടങ്ങും."],
-       ["you", "ശരി. വെള്ളിയാഴ്ചയ്ക്കുള്ളിൽ തീർക്കാൻ പറ്റുമോ?"],
-       ["them", "അതെ, വെള്ളിയാഴ്ച വൈകുന്നേരത്തിനുള്ളിൽ തീർക്കാം."]],
-  hi: [["you", "सबको नमस्ते। आज के काम के बारे में बात करते हैं।"],
-       ["them", "कल डिज़ाइन पूरा कर लिया। आज टेस्टिंग शुरू करूँगा।"],
-       ["you", "ठीक है। क्या शुक्रवार तक पूरा हो जाएगा?"],
-       ["them", "हाँ, शुक्रवार शाम तक पूरा कर दूँगा।"]],
-};
-const MEET_EN = ["Hello everyone. Let's talk about today's work.", "I finished the design yesterday. Today I'll start testing.", "Okay. Can it be done by Friday?", "Yes, I'll finish it by Friday evening."];
-const MEET_NAME = { kn: "Kannada (ಕನ್ನಡ)", te: "Telugu (తెలుగు)", ta: "Tamil (தமிழ்)", ml: "Malayalam (മലയാളം)", hi: "Hindi (हिन्दी)" };
-const mm = {
-  lines: $("mLines"), you: $("mYou"), them: $("mThem"), clock: $("mClock"), rec: $("mRec"), st: $("mState"),
-  play: $("mPlay"), pause: $("mPause"), file: $("mFile"), wait: $("mWait"), path: $("mPath"),
-};
-let demo = null, fileTab = "md";
-const mlang = () => document.querySelector('input[name="mlang"]:checked').value;
-const mclock = ms => { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
-const srtTime = ms => { const p = (n, w = 2) => String(n).padStart(w, "0"); return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`; };
-const label = t => t === "you" ? "You" : "Them";
-
-function plan(l) {
-  // speak for a while, then the line is typed out; next speaker starts after a short pause
-  let t = 1000;
-  return MEET[l].map(([track, text], i) => {
-    const parts = graphemes(text);
-    const speak = 1200 + parts.length * 28, ev = { track, text, en: MEET_EN[i], parts, start: t, end: t + speak, typed: t + speak + parts.length * 32 };
-    t = ev.typed + 700;
-    return ev;
-  });
-}
-
-function renderFiles() {
-  if (!demo || !demo.done) { mm.file.hidden = true; mm.wait.hidden = false; return; }
-  const l = demo.lang, evs = demo.events;
-  let out;
-  if (fileTab === "md") {
-    const fm = `---\ntype: Meeting\ntitle: "Weekly standup"\ndescription: "Meeting transcribed in ${MEET_NAME[l]} by Kaapi."\ntags: ["meeting", "${l}"]\nx-kaapi-language: ${l}\n---`;
-    const body = "\n\n# Weekly standup\n\n# Transcript\n\n" + evs.map(e => `**${label(e.track)}** · ${mclock(e.start)}\n${e.text}`).join("\n\n");
-    mm.file.innerHTML = '<span class="fm"></span>';
-    mm.file.firstChild.textContent = fm;
-    mm.file.append(body);
-  } else {
-    out = evs.map((e, i) => `${i + 1}\n${srtTime(e.start)} --> ${srtTime(e.end)}\n${label(e.track)}: ${e.text}`).join("\n\n");
-    mm.file.textContent = out;
+  function setWaveActive(active) {
+    clearInterval(waveTimer);
+    if (!active) { bars.forEach((b) => (b.style.height = "6px")); return; }
+    waveTimer = setInterval(() => bars.forEach((b) => (b.style.height = `${Math.floor(6 + Math.random() * 20)}px`)), 110);
   }
-  mm.file.hidden = false; mm.wait.hidden = true;
-}
 
-function mReset() {
-  if (demo && demo.timer) clearInterval(demo.timer);
-  demo = null;
-  mm.lines.innerHTML = '<p class="empty">Press <b>Play sample meeting</b> to hear a short standup turn into a transcript.</p>';
-  mm.clock.textContent = "00:00"; mm.rec.className = "rec"; mm.st.textContent = "Ready";
-  mm.you.style.transform = mm.them.style.transform = "scaleX(.02)";
-  mm.play.textContent = "Play sample meeting"; mm.pause.hidden = true;
-  mm.path.textContent = "Documents / Kaapi Meetings";
-  renderFiles();
-}
-
-function mFinish() {
-  clearInterval(demo.timer); demo.timer = null; demo.done = true;
-  mm.rec.className = "rec"; mm.st.textContent = "Saved";
-  mm.you.style.transform = mm.them.style.transform = "scaleX(.02)";
-  mm.play.textContent = "Play again"; mm.pause.hidden = true;
-  mm.path.textContent = "Documents / Kaapi Meetings / 2026-12-29 1030 Weekly standup";
-  renderFiles();
-}
-
-function mStep() {
-  if (demo.paused) return;
-  demo.t += 50;
-  const t = demo.t;
-  mm.clock.textContent = mclock(t);
-  let speaking = null;
-  for (const e of demo.events) {
-    if (t >= e.start && t < e.end) speaking = e.track;
-    if (t >= e.end && !e.el) {
-      e.el = document.createElement("div"); e.el.className = "ln " + e.track;
-      e.el.innerHTML = '<div class="who"></div><div><span class="say"></span><span class="gloss"></span></div>';
-      e.el.querySelector(".who").append(label(e.track));
-      const sm = document.createElement("small"); sm.textContent = mclock(e.start); e.el.querySelector(".who").append(sm);
-      e.el.querySelector(".say").lang = demo.lang;
-      if (!mm.lines.querySelector(".ln")) mm.lines.innerHTML = "";
-      mm.lines.append(e.el);
-    }
-    if (e.el && !e.full) {
-      const n = Math.min(e.parts.length, Math.floor((t - e.end) / 32) + 1);
-      e.el.querySelector(".say").textContent = e.parts.slice(0, n).join("");
-      if (n >= e.parts.length) { e.full = true; e.el.querySelector(".gloss").textContent = e.en; }
-      mm.lines.scrollTop = mm.lines.scrollHeight;
-    }
+  // content: [{who, text}] (who: null for dictation)
+  function renderStage() {
+    const s = SAMPLES[lang];
+    transcriptText.textContent = "";
+    content.forEach((line, i) => {
+      if (i) transcriptText.appendChild(document.createTextNode(mode === "meeting" ? "\n" : " "));
+      if (line.who) { const w = document.createElement("span"); w.className = "turn-" + line.who; w.textContent = line.who === "you" ? "You" : "Them"; transcriptText.appendChild(w); }
+      transcriptText.appendChild(document.createTextNode(line.text));
+    });
+    const caret = document.createElement("span"); caret.className = "caret"; caret.setAttribute("aria-hidden", "true");
+    transcriptText.appendChild(caret);
+    targetLabel.textContent = mode === "dictation" ? `Typing at your cursor · ${s.label}` : `Meeting · You and Them · ${s.label}`;
+    romanGloss.textContent = mode === "dictation" ? s.dictationGloss : s.meetingGloss;
   }
-  const lvl = who => speaking === who ? (0.25 + Math.random() * 0.75) : (0.02 + Math.random() * 0.04);
-  mm.you.style.transform = `scaleX(${lvl("you").toFixed(2)})`;
-  mm.them.style.transform = `scaleX(${lvl("them").toFixed(2)})`;
-  mm.st.textContent = speaking ? (speaking === "you" ? "You are speaking" : "Them speaking") : "Listening";
-  if (demo.events.every(e => e.full)) mFinish();
-}
 
-function mPlay() {
-  mReset();
-  const l = mlang();
-  demo = { lang: l, events: plan(l), t: 0, paused: false, done: false, timer: null };
-  mm.lines.innerHTML = '<p class="empty">Listening… the first line appears when the speaker pauses.</p>';
-  mm.rec.className = "rec on"; mm.st.textContent = "Listening";
-  mm.play.textContent = "Restart"; mm.pause.hidden = false; mm.pause.textContent = "Pause";
-  if (reduce) {
-    demo.t = demo.events[demo.events.length - 1].typed + 50;
-    mStep(); return;
+  function stopSimStream(msg) {
+    clearInterval(streamTimer); streamTimer = null;
+    stageCard.classList.remove("recording"); pttTrigger.classList.remove("holding");
+    stageStatus.classList.remove("active"); stageStatus.textContent = msg || "Ready • on this computer";
+    setWaveActive(false);
   }
-  demo.timer = setInterval(mStep, 50);
-}
 
-mm.play.addEventListener("click", mPlay);
-mm.pause.addEventListener("click", () => {
-  if (!demo || demo.done) return;
-  demo.paused = !demo.paused;
-  mm.pause.textContent = demo.paused ? "Resume" : "Pause";
-  mm.rec.className = demo.paused ? "rec paused" : "rec on";
-  mm.st.textContent = demo.paused ? "Paused" : "Listening";
-  if (demo.paused) mm.you.style.transform = mm.them.style.transform = "scaleX(.02)";
-});
-document.querySelectorAll('input[name="mlang"]').forEach(r => r.addEventListener("change", () => { if (demo) mPlay(); }));
-document.querySelectorAll(".files-tabs [data-file]").forEach(b => b.addEventListener("click", () => {
-  fileTab = b.dataset.file;
-  document.querySelectorAll(".files-tabs [data-file]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
-  renderFiles();
-}));
-
-/* ---------- tagline: words light up one by one as they cross the middle of the screen ---------- */
-const tag = $("tagline");
-if (tag) {
-  const text = tag.textContent.trim();
-  tag.setAttribute("aria-label", text);
-  tag.innerHTML = text.split(/\s+/).map(w => '<span class="w" aria-hidden="true">' + w + "</span>").join(" ");
-  const ws = [...tag.querySelectorAll(".w")];
-  if (reduce || !("IntersectionObserver" in window)) ws.forEach(w => w.classList.add("lit"));
-  else {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("lit"); io.unobserve(e.target); } }),
-      { rootMargin: "0px 0px -45% 0px" });
-    ws.forEach(w => io.observe(w));
+  function startSimStream() {
+    stopSimStream("Listening");
+    const s = SAMPLES[lang];
+    const queue = mode === "dictation" ? [{ who: null, text: s.dictation }] : s.meeting.map(([who, text]) => ({ who, text }));
+    stageCard.classList.add("recording"); pttTrigger.classList.add("holding"); stageStatus.classList.add("active"); setWaveActive(true);
+    let q = 0, i = 0;
+    content.push({ who: queue[0].who, text: "" });
+    streamTimer = setInterval(() => {
+      const cur = queue[q];
+      if (i < cur.text.length) { content[content.length - 1].text += cur.text[i++]; renderStage(); return; }
+      if (++q < queue.length) { i = 0; content.push({ who: queue[q].who, text: "" }); return; }
+      stopSimStream(mode === "dictation" ? "Typed at your cursor" : "Saved to Meetings");
+    }, 48);
   }
-}
 
-/* ---------- current section in the navigation ---------- */
-const navLinks = [...document.querySelectorAll(".nav .links a")];
-if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    navLinks.forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + e.target.id ? "true" : "false"));
-  }), { rootMargin: "-40% 0px -55% 0px" });
-  navLinks.forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t) io.observe(t); });
-}
+  document.querySelectorAll(".lang-pill").forEach((pill) => pill.addEventListener("click", () => {
+    document.querySelectorAll(".lang-pill").forEach((p) => { p.classList.remove("active"); p.setAttribute("aria-selected", "false"); });
+    pill.classList.add("active"); pill.setAttribute("aria-selected", "true");
+    lang = pill.dataset.lang; stopSimStream(); content = []; renderStage();
+  }));
+  document.querySelectorAll(".mode-btn").forEach((btn) => btn.addEventListener("click", () => {
+    document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active"); mode = btn.dataset.mode; stopSimStream(); content = [];
+    pttTrigger.querySelector("span").textContent = mode === "dictation" ? "Hold to speak" : "Hold to record a call";
+    renderStage();
+  }));
+  pttTrigger.addEventListener("pointerdown", (e) => { e.preventDefault(); try { pttTrigger.setPointerCapture(e.pointerId); } catch (_) {} startSimStream(); });
+  pttTrigger.addEventListener("pointerup", () => { if (streamTimer && mode === "dictation") return; });
+  pttTrigger.addEventListener("keydown", (e) => { if ((e.code === "Space" || e.code === "Enter") && !e.repeat) { e.preventDefault(); startSimStream(); } });
+  $("demoStreamBtn").addEventListener("click", startSimStream);
+  $("resetBtn").addEventListener("click", () => { stopSimStream(); content = []; renderStage(); });
 
-/* ---------- downloads from the latest GitHub release ---------- */
-// Tauri file names: Kaapi_<v>_universal.dmg (Apple chip + Intel), Kaapi_<v>_x64-setup.exe, Kaapi_<v>_x64_en-US.msi,
-// Kaapi_<v>_amd64.AppImage, Kaapi_<v>_amd64.deb, Kaapi-<v>-1.x86_64.rpm
-const KINDS = {
-  "mac": [/universal\.dmg$/i, "Mac"],
-  "win-exe": [/x64-setup\.exe$/i, "Windows"], "win-msi": [/\.msi$/i, "Windows"],
-  "lin-app": [/\.AppImage$/i, "Linux"], "lin-deb": [/\.deb$/i, "Linux"], "lin-rpm": [/\.rpm$/i, "Linux"],
-};
-const ua = navigator.userAgent;
-const os = /Mac/i.test(ua) && !/iPhone|iPad/i.test(ua) ? "mac" : /Win/i.test(ua) ? "win" : /Linux|X11/i.test(ua) && !/Android/i.test(ua) ? "linux" : null;
-const mine = os === "mac" ? "mac" : os === "win" ? "win-exe" : os === "linux" ? "lin-app" : null;
-const size = b => b > 1e6 ? Math.round(b / 1e6) + " MB" : Math.round(b / 1e3) + " KB";
-const rows = [...document.querySelectorAll("#files li")];
-if (mine) { const r = rows.find(r => r.dataset.kind === mine); r.classList.add("mine"); r.parentNode.prepend(r); }
-const ver = t => t.replace(/^v/, "");
+  // ---- shortcuts: the app's real defaults ----
+  const OS = {
+    macos: { keys: ["⌥ Option"], list: [["Hold ⌥ Option", "speak, let go: typed at your cursor"], ["Double-tap ⌥ Option", "keep recording hands-free; press again to finish"], ["Esc", "cancel"], ["⌥ ⇧ V", "paste the last dictation again"]] },
+    windows: { keys: ["Ctrl", "Space"], list: [["Hold Ctrl + Space", "speak, let go: typed at your cursor"], ["Double-tap", "keep recording hands-free; press again to finish"], ["Esc", "cancel"], ["Ctrl + Alt + V", "paste the last dictation again"]] },
+    linux: { keys: ["Ctrl", "Space"], list: [["Hold Ctrl + Space", "speak, let go: typed at your cursor (X11 and Wayland)"], ["Double-tap", "keep recording hands-free; press again to finish"], ["Esc", "cancel"], ["Ctrl + Alt + V", "paste the last dictation again"]] },
+  };
+  function renderOS(k) {
+    const p = OS[k] || OS.macos, stage = $("keycapStage"), list = $("keyList");
+    stage.textContent = ""; list.textContent = "";
+    p.keys.forEach((label, i) => {
+      if (i) { const j = document.createElement("span"); j.className = "key-join"; j.textContent = "+"; stage.appendChild(j); }
+      const cap = document.createElement("span"); cap.className = "keycap" + (i === p.keys.length - 1 ? " active" : ""); cap.textContent = label; stage.appendChild(cap);
+    });
+    p.list.forEach(([k2, what]) => { const li = document.createElement("li"); const kb = document.createElement("kbd"); kb.textContent = k2; li.append(kb, " " + what); list.appendChild(li); });
+  }
+  document.querySelectorAll(".os-btn").forEach((btn) => btn.addEventListener("click", () => {
+    document.querySelectorAll(".os-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); renderOS(btn.dataset.os);
+  }));
 
-// /releases (not /releases/latest) so early preview releases are offered too
-fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=10")
-  .then(r => r.ok ? r.json() : Promise.reject(r.status))
-  .then(list => {
-    const rel = (list || []).find(x => !x.draft && (x.assets || []).length);
-    if (!rel) throw new Error("no release yet");
-    const assets = rel.assets || [];
-    let any = false;
-    for (const row of rows) {
-      const a = assets.find(x => KINDS[row.dataset.kind][0].test(x.name));
-      const slot = row.lastElementChild;
-      if (a) {
-        any = true;
-        slot.outerHTML = '<a class="dl" href="' + a.browser_download_url + '">Download, ' + size(a.size) + "</a>";
-        if (row.dataset.kind === mine) {
-          document.querySelectorAll("[data-primary]").forEach(p => {
-            p.href = a.browser_download_url;
-            const s = p.querySelector("span"); if (s) s.textContent = "Download for " + KINDS[mine][1];
-          });
-          document.querySelectorAll("[data-primary-note]").forEach(n => n.textContent = "Version " + ver(rel.tag_name) + ", " + size(a.size) + ". Free.");
-        }
-      } else slot.outerHTML = '<span class="caption-2 muted">Not in this release</span>';
-    }
-    if (!any) throw new Error("no files");
-    $("release").innerHTML = "Version " + ver(rel.tag_name) + (rel.prerelease ? " (early preview)" : "") + ", released " +
-      new Date(rel.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) +
-      '. <a href="' + rel.html_url + '">What changed</a>';
-  })
-  .catch(() => {
-    rows.forEach(r => r.lastElementChild.outerHTML = '<a class="dl" href="' + GH + '/releases">Get it on GitHub</a>');
-    $("release").textContent = "The first build is on its way. Watch the releases page on GitHub, or build it yourself from the source code.";
-  });
+  // ---- downloads from the latest GitHub release ----
+  // Tauri file names: Kaapi_<v>_universal.dmg, Kaapi_<v>_x64-setup.exe, Kaapi_<v>_x64_en-US.msi, Kaapi_<v>_amd64.AppImage, Kaapi_<v>_amd64.deb, Kaapi-<v>-1.x86_64.rpm
+  const KINDS = { "mac": [/universal\.dmg$/i, "Mac"], "win-exe": [/x64-setup\.exe$/i, "Windows"], "win-msi": [/\.msi$/i, "Windows"],
+    "lin-app": [/\.AppImage$/i, "Linux"], "lin-deb": [/\.deb$/i, "Linux"], "lin-rpm": [/\.rpm$/i, "Linux"] };
+  const ua = navigator.userAgent;
+  const os = /Mac/i.test(ua) && !/iPhone|iPad/i.test(ua) ? "mac" : /Win/i.test(ua) ? "win" : /Linux|X11/i.test(ua) && !/Android/i.test(ua) ? "linux" : null;
+  const mine = os === "mac" ? "mac" : os === "win" ? "win-exe" : os === "linux" ? "lin-app" : null;
+  const size = (b) => (b > 1e6 ? Math.round(b / 1e6) + " MB" : Math.round(b / 1e3) + " KB");
+  const rows = [...document.querySelectorAll("#files li")];
+  if (mine) { const r = rows.find((r) => r.dataset.kind === mine); r.classList.add("mine"); r.parentNode.prepend(r); renderOS(os === "mac" ? "macos" : os === "win" ? "windows" : "linux");
+    document.querySelectorAll(".os-btn").forEach((b) => b.classList.toggle("active", b.dataset.os === (os === "mac" ? "macos" : os === "win" ? "windows" : "linux"))); }
+  else renderOS("macos");
+  const ver = (t) => t.replace(/^v/, "");
+  fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=10")
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((list) => {
+      const rel = (list || []).find((x) => !x.draft && (x.assets || []).length);
+      if (!rel) throw new Error("no release yet");
+      let any = false;
+      for (const row of rows) {
+        const a = rel.assets.find((x) => KINDS[row.dataset.kind][0].test(x.name)) || (row.dataset.kind === "mac" ? rel.assets.find((x) => /aarch64\.dmg$/i.test(x.name)) : null);
+        const slot = row.lastElementChild;
+        if (a) {
+          any = true;
+          const link = document.createElement("a"); link.className = "btn btn-espresso dl"; link.href = a.browser_download_url; link.textContent = "Download · " + size(a.size);
+          slot.replaceWith(link);
+          if (row.dataset.kind === mine) document.querySelectorAll("[data-primary]").forEach((p) => { p.href = a.browser_download_url; if (p.hasAttribute("data-primary-main")) p.textContent = "Download for " + KINDS[mine][1]; });
+          if (row.dataset.kind === mine) document.querySelectorAll("[data-primary-note]").forEach((n) => (n.textContent = "Version " + ver(rel.tag_name) + ", " + size(a.size) + ". Free, no account."));
+        } else { const s = document.createElement("span"); s.className = "na"; s.textContent = "Not in this release"; slot.replaceWith(s); }
+      }
+      if (!any) throw new Error("no files");
+      const note = $("release");
+      note.textContent = "Version " + ver(rel.tag_name) + (rel.prerelease ? " (early preview)" : "") + ", released " +
+        new Date(rel.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) + ". ";
+      const ch = document.createElement("a"); ch.href = rel.html_url; ch.textContent = "What changed"; note.appendChild(ch);
+    })
+    .catch(() => {
+      rows.forEach((r) => { const a = document.createElement("a"); a.className = "btn btn-outline dl"; a.href = GH + "/releases"; a.textContent = "Get it on GitHub"; r.lastElementChild.replaceWith(a); });
+      $("release").textContent = "The next build is on its way. Watch the releases page on GitHub, or build it from the source code.";
+    });
+
+  renderStage();
+})();
 </script>
 </body>
 </html>
