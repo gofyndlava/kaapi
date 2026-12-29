@@ -28,7 +28,7 @@
 
 ## What it does
 
-**Dictation.** Hold `Ctrl` `Shift` `Space`, speak, let go. The words appear wherever your cursor is: Gmail, WhatsApp Web, Google Docs, Word, Notes, your code editor. Your clipboard is put back afterwards.
+**Dictation.** Hold `⌥ Option` (Mac) or `Ctrl` `Space` (Windows, Linux), speak, let go. Double-tap to keep recording hands-free, Esc to cancel. The words appear wherever your cursor is: Gmail, WhatsApp Web, Google Docs, Word, Notes, your code editor. Your clipboard is put back afterwards.
 
 **Meetings**. Record a Zoom, Meet or Teams call, or a conversation in the room, without a bot. Kaapi transcribes **You** (your mic) and **Them** (the call audio) live, and saves the meeting as Markdown and subtitle files you own.
 
@@ -55,7 +55,7 @@ Get them from the [website](https://imlava.github.io/kaapi) or the [releases pag
 
 | Included | Added from inside the app, about 30 MB once |
 |---|---|
-| ಕನ್ನಡ Kannada · తెలుగు Telugu · தமிழ் Tamil · മലയാളം Malayalam | हिन्दी Hindi · मराठी Marathi · اردو Urdu · বাংলা Bengali · ગુજરાતી Gujarati · ਪੰਜਾਬੀ Punjabi · ଓଡ଼ିଆ Odia · অসমীয়া Assamese · English |
+| ಕನ್ನಡ Kannada · తెలుగు Telugu · தமிழ் Tamil · മലയാളം Malayalam · हिन्दी Hindi · मराठी Marathi · اردو Urdu · English | বাংলা Bengali · ગુજરાતી Gujarati · ਪੰਜਾਬੀ Punjabi · ଓଡ଼ିଆ Odia · অসমীয়া Assamese |
 
 All 22 scheduled Indian languages are [on the roadmap](docs/project/meetings-and-languages-plan.md#reaching-all-22-scheduled-languages).
 

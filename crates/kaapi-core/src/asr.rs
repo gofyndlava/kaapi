@@ -47,8 +47,17 @@ impl Engine {
 
     /// Transcribe a whole recording. `pcm`: mono, 16 kHz, floats in [-1, 1]. `lang`: one code (e.g. "kn").
     pub fn transcribe(&self, pcm: &[f32], lang: &str) -> Result<Transcript> {
+        self.transcribe_with(pcm, lang, &[])
+    }
+
+    /// Like [`Self::transcribe`], biased toward `phrases` (Vocabulary terms) with tinyasr's context biasing.
+    pub fn transcribe_with(&self, pcm: &[f32], lang: &str, phrases: &[String]) -> Result<Transcript> {
         let t0 = Instant::now();
         let mut t = Transcription::new(&self.models, lang, DEFAULT_BEAM).map_err(Error::Msg)?;
+        if !phrases.is_empty() {
+            let refs: Vec<&str> = phrases.iter().map(|s| s.as_str()).collect();
+            t.set_context_phrases(&refs, tinyasr::DEFAULT_CONTEXT_SCORE);
+        }
         let mut text = String::new();
 
         let drain = |t: &mut Transcription<'_>, text: &mut String| {
@@ -80,10 +89,26 @@ impl Engine {
     }
 }
 
-/// tinyasr sometimes ends a sentence with a lone closing quote that was never opened (`...ಇದೆ.'`).
-/// Remove trailing quote marks that have no partner, then trim.
+/// tinyasr sometimes ends a sentence with a lone closing quote that was never opened (`...ಇದೆ.'`), sometimes
+/// followed by another full stop (`...ಇದು.'.`). Remove trailing quote marks that have no partner, then trim.
 pub fn clean(text: &str) -> String {
     let mut s = text.trim().to_string();
+    // `X.'.` → `X.`: an unpaired quote squeezed between two sentence ends
+    loop {
+        let chars: Vec<char> = s.chars().collect();
+        let n = chars.len();
+        if n < 3 {
+            break;
+        }
+        let (a, q, b) = (chars[n - 3], chars[n - 2], chars[n - 1]);
+        let is_end = |c: char| matches!(c, '.' | '?' | '!' | '।' | '॥');
+        let is_quote = |c: char| matches!(c, '\'' | '"' | '\u{201d}' | '\u{2019}');
+        if is_end(a) && is_quote(q) && is_end(b) && s.chars().filter(|&c| c == q).count() % 2 == 1 {
+            s = chars[..n - 2].iter().collect();
+        } else {
+            break;
+        }
+    }
     loop {
         let last = match s.chars().last() {
             Some(c) if matches!(c, '\'' | '"' | '\u{201d}' | '\u{2019}') => c,
@@ -118,6 +143,11 @@ mod tests {
         assert_eq!(clean("\"quoted\""), "\"quoted\"");
         assert_eq!(clean("it's"), "it's");
         assert_eq!(clean(""), "");
+        // seen in real Kannada / Tamil dictations
+        assert_eq!(clean("ಇದು ಒಂದು ವಿಧಾನವೇ ಇದು.'."), "ಇದು ಒಂದು ವಿಧಾನವೇ ಇದು.");
+        assert_eq!(clean("இப்ப தமிழ்ல பேசலாமா.'."), "இப்ப தமிழ்ல பேசலாமா.");
+        assert_eq!(clean("Wait... what?"), "Wait... what?");
+        assert_eq!(clean("he said 'go.'."), "he said 'go.'.");
     }
 
     #[test]

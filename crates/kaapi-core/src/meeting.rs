@@ -488,6 +488,19 @@ impl MeetingStore {
     }
 
     /// Delete one meeting folder. Only folders Kaapi wrote (they contain `meeting.json`) are touched.
+    /// Give a meeting a new title (its folder and id stay, so links to it keep working). The Markdown,
+    /// SRT and VTT files are rewritten with the new title.
+    pub fn rename(&self, id: &str, title: &str) -> Result<Meeting> {
+        let title = title.trim();
+        if title.is_empty() {
+            return Err(Error::msg("A meeting needs a title"));
+        }
+        let mut m = self.load(id)?;
+        m.meta.title = title.to_string();
+        self.save(&m)?;
+        Ok(m)
+    }
+
     pub fn delete(&self, id: &str) -> Result<()> {
         let dir = self.dir_of(id);
         if id.contains(['/', '\\']) || id.starts_with('.') || !dir.join(MARKER).is_file() {

@@ -18,7 +18,7 @@ Click into any text box: a WhatsApp Web chat, a Gmail draft, a Google Doc, Notes
 
 # 3. Hold, talk, let go
 
-Hold **Ctrl + Shift + Space**, speak a sentence at a normal pace, then let go.
+Hold **⌥ Option** on a Mac (**Ctrl + Space** on Windows and Linux), speak a sentence at a normal pace, then let go. To talk longer without holding a key, double-tap the shortcut, speak, and press it once more to finish. **Esc** throws a recording away.
 
 - While you speak, a small bar at the bottom of the screen shows your language, like **ಕನ್ನಡ · Kannada**, with level bars that move with your voice.
 - When you let go it says **Transcribing…**, then shows the text as it lands at your cursor.
@@ -31,7 +31,7 @@ sequenceDiagram
     actor You
     participant K as Kaapi
     participant App as Your app
-    You->>K: hold Ctrl+Shift+Space
+    You->>K: hold Option
     K-->>You: overlay "ಕನ್ನಡ · Kannada"
     You->>K: speak, then let go
     K->>K: turn speech into text (on your computer)

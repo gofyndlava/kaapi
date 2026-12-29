@@ -12,6 +12,7 @@ use crate::dictation::Dictation;
 use crate::meeting_capture::{AudioFn, Capture};
 use crate::permissions;
 use kaapi_core::audio;
+use kaapi_core::calls::{CallApp, CallEvent, Detector};
 use kaapi_core::lang::Language;
 use kaapi_core::meeting::{LiveMeeting, Meeting, MeetingMeta, MeetingStore, Track, Utterance};
 use serde::Serialize;
@@ -34,6 +35,8 @@ pub struct MeetingState {
     pub elapsed_ms: u64,
     /// Why the call audio ("Them") isn't being recorded, if it isn't.
     pub them_error: Option<String>,
+    /// The detected call this recording follows ("Slack huddle"), if it was started from one.
+    pub call: Option<String>,
     pub segments: usize,
 }
 
@@ -48,6 +51,8 @@ struct Session {
     paused: Arc<AtomicBool>,
     jobs: Sender<Job>,
     them_error: Option<String>,
+    /// The call app this recording follows (stopped when it ends).
+    call: Option<CallApp>,
 }
 
 pub struct Meetings {
@@ -55,6 +60,8 @@ pub struct Meetings {
     dict: Arc<Dictation>,
     session: Mutex<Option<Session>>,
     saving: AtomicBool,
+    /// A call Kaapi is offering to record right now.
+    offer: Mutex<Option<CallApp>>,
 }
 
 fn now_secs() -> u64 {
@@ -63,7 +70,7 @@ fn now_secs() -> u64 {
 
 impl Meetings {
     pub fn new(app: AppHandle, dict: Arc<Dictation>) -> Arc<Meetings> {
-        Arc::new(Meetings { app, dict, session: Mutex::new(None), saving: AtomicBool::new(false) })
+        Arc::new(Meetings { app, dict, session: Mutex::new(None), saving: AtomicBool::new(false), offer: Mutex::new(None) })
     }
 
     /// Where meetings are saved: the folder chosen in settings, else `Documents/Kaapi Meetings`.
@@ -94,6 +101,7 @@ impl Meetings {
                     muted: live.mic_muted(),
                     elapsed_ms: live.meeting.meta.duration_ms,
                     them_error: s.them_error.clone(),
+                    call: s.call.as_ref().map(|c| c.label.clone()),
                     segments: live.meeting.segments.len(),
                 }
             }
@@ -123,7 +131,7 @@ impl Meetings {
             return Err("Still saving the last meeting, try again in a moment".into());
         }
         let language: &'static Language = self.dict.language();
-        if !self.dict.models.is_installed(language.pack) {
+        if !self.dict.models.is_available(language.pack) {
             return Err(format!("Download the {} model first", language.name));
         }
         if !permissions::microphone_granted() {
@@ -189,7 +197,7 @@ impl Meetings {
                 }
             })
         };
-        let capture = match Capture::start(on_audio) {
+        let capture = match Capture::start(self.dict.mic_choice(), on_audio) {
             Ok(c) => c,
             Err(e) => {
                 self.dict.pin_engine(false);
@@ -198,10 +206,165 @@ impl Meetings {
             }
         };
         let them_error = capture.them_error.clone();
-        *self.session.lock().unwrap() = Some(Session { live, capture: Some(capture), paused, jobs, them_error });
+        *self.session.lock().unwrap() = Some(Session { live, capture: Some(capture), paused, jobs, them_error, call: None });
         log::info!("meeting: recording started ({})", language.code);
         self.emit_state();
         Ok(self.state())
+    }
+
+    // ---- call detection (as in Hex) ---------------------------------------------------------------
+
+    /// Watch for calls starting and ending, every 1.5 s. Reads only which apps use the microphone.
+    pub fn start_call_watch(self: &Arc<Self>) {
+        if !crate::mic_activity::supported() {
+            return;
+        }
+        let weak = Arc::downgrade(self);
+        let _ = std::thread::Builder::new().name("kaapi-calls".into()).spawn(move || {
+            let started = std::time::Instant::now();
+            let mut detector = Detector::default();
+            loop {
+                let Some(me) = weak.upgrade() else { return };
+                let s = me.dict.settings();
+                if s.call_detection == "off" {
+                    drop(me);
+                    std::thread::sleep(std::time::Duration::from_secs(5));
+                    continue;
+                }
+                detector.ignored = s.call_ignore.clone();
+                let holders = crate::mic_activity::holders();
+                for ev in detector.update(started.elapsed().as_secs_f64(), &holders) {
+                    me.on_call_event(ev, &s.call_detection, s.stop_when_call_ends);
+                }
+                drop(me);
+                std::thread::sleep(std::time::Duration::from_millis(1500));
+            }
+        });
+    }
+
+    fn on_call_event(self: &Arc<Self>, ev: CallEvent, mode: &str, stop_when_ends: bool) {
+        match ev {
+            CallEvent::Started(app) => {
+                log::info!("call detected: {} ({})", app.label, app.id);
+                if self.is_recording() || self.saving.load(SeqCst) {
+                    return;
+                }
+                if mode == "auto" {
+                    if let Err(e) = self.start_for_call(app) {
+                        self.error(&e);
+                    }
+                } else {
+                    *self.offer.lock().unwrap() = Some(app.clone());
+                    self.show_offer(&app);
+                }
+            }
+            CallEvent::Ended(app) => {
+                log::info!("call ended: {} ({})", app.label, app.id);
+                let offered = self.offer.lock().unwrap().as_ref().map(|o| o.id == app.id).unwrap_or(false);
+                if offered {
+                    *self.offer.lock().unwrap() = None;
+                    self.hide_offer();
+                }
+                let follows = self.session.lock().unwrap().as_ref().and_then(|s| s.call.as_ref().map(|c| c.id == app.id)).unwrap_or(false);
+                if follows && stop_when_ends {
+                    log::info!("meeting: the call ended, stopping");
+                    self.stop();
+                }
+            }
+        }
+    }
+
+    /// Record the detected call; the recording stops when the call does (if set).
+    pub fn start_for_call(self: &Arc<Self>, app: CallApp) -> Result<MeetingState, String> {
+        self.start(&app.label)?;
+        if let Some(s) = self.session.lock().unwrap().as_mut() {
+            s.call = Some(app);
+        }
+        self.emit_state();
+        Ok(self.state())
+    }
+
+    /// The person's answer to "Slack huddle — Record?": "record", "dismiss" or "never".
+    pub fn respond_offer(self: &Arc<Self>, action: &str) -> Result<MeetingState, String> {
+        let app = self.offer.lock().unwrap().take();
+        self.hide_offer();
+        let Some(app) = app else { return Ok(self.state()) };
+        match action {
+            "record" => self.start_for_call(app),
+            "never" => {
+                let mut s = self.dict.settings();
+                if !s.call_ignore.contains(&app.id) {
+                    s.call_ignore.push(app.id.clone());
+                }
+                self.dict.store.save_settings(&s).map_err(|e| e.to_string())?;
+                *self.dict.settings.lock().unwrap() = s;
+                log::info!("calls: never offering {} again", app.id);
+                Ok(self.state())
+            }
+            _ => Ok(self.state()),
+        }
+    }
+
+    pub fn current_offer(&self) -> Option<CallApp> {
+        self.offer.lock().unwrap().clone()
+    }
+
+    /// The small "Record this call?" card in the top-right corner, like Hex's meeting capsule. It does not take
+    /// focus when it appears; it hides itself after 45 s.
+    fn show_offer(&self, app: &CallApp) {
+        let label = "callprompt";
+        let w = match self.app.get_webview_window(label) {
+            Some(w) => w,
+            None => {
+                let built = tauri::WebviewWindowBuilder::new(&self.app, label, tauri::WebviewUrl::App("callprompt.html".into()))
+                    .title("Kaapi")
+                    .inner_size(400.0, 92.0)
+                    .decorations(false)
+                    .transparent(true)
+                    .resizable(false)
+                    .always_on_top(true)
+                    .skip_taskbar(true)
+                    .visible_on_all_workspaces(true)
+                    .focused(false)
+                    .visible(false)
+                    .build();
+                match built {
+                    Ok(w) => w,
+                    Err(e) => {
+                        log::error!("cannot show the call offer: {e}");
+                        return;
+                    }
+                }
+            }
+        };
+        if let Ok(Some(m)) = self.app.primary_monitor() {
+            let scale = m.scale_factor();
+            let x = m.position().x as f64 + m.size().width as f64 - (400.0 + 16.0) * scale;
+            let y = m.position().y as f64 + 44.0 * scale;
+            let _ = w.set_position(tauri::PhysicalPosition::new(x as i32, y as i32));
+        }
+        let l = self.dict.language();
+        let _ = self.app.emit_to(label, "call-offer", serde_json::json!({ "id": app.id, "label": app.label, "language": l.name }));
+        let _ = w.show();
+        self.dict.sound("start");
+        let me_app = self.app.clone();
+        let id = app.id.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(45));
+            if let Some(m) = me_app.try_state::<Arc<Meetings>>() {
+                let still = m.offer.lock().unwrap().as_ref().map(|o| o.id == id).unwrap_or(false);
+                if still {
+                    *m.offer.lock().unwrap() = None;
+                    m.hide_offer();
+                }
+            }
+        });
+    }
+
+    fn hide_offer(&self) {
+        if let Some(w) = self.app.get_webview_window("callprompt") {
+            let _ = w.hide();
+        }
     }
 
     pub fn set_paused(&self, paused: bool) {
@@ -268,6 +431,10 @@ impl Meetings {
 
     pub fn get(&self, id: &str) -> Result<Meeting, String> {
         self.store().load(id).map_err(|e| e.to_string())
+    }
+
+    pub fn rename(&self, id: &str, title: &str) -> Result<Meeting, String> {
+        self.store().rename(id, title).map_err(|e| e.to_string())
     }
 
     pub fn delete(&self, id: &str) -> Result<(), String> {

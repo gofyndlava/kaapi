@@ -25,15 +25,15 @@ Kaapi's recognition comes from tinyasr,[^tinyasr] whose models are grouped into 
 | Telugu | తెలుగు | `te` | `ta-te-kn-ml` | 37 MB | ✅ |
 | Tamil | தமிழ் | `ta` | `ta-te-kn-ml` | 37 MB | ✅ |
 | Malayalam | മലയാളം | `ml` | `ta-te-kn-ml` | 37 MB | ✅ |
-| Hindi | हिन्दी | `hi` | `hi-mr-ur` | 30 MB | download once |
-| Marathi | मराठी | `mr` | `hi-mr-ur` | 30 MB | download once |
-| Urdu | اردو | `ur` | `hi-mr-ur` | 30 MB | download once |
+| Hindi | हिन्दी | `hi` | `hi-mr-ur` | 30 MB | ✅ |
+| Marathi | मराठी | `mr` | `hi-mr-ur` | 30 MB | ✅ |
+| Urdu | اردو | `ur` | `hi-mr-ur` | 30 MB | ✅ |
 | Bengali | বাংলা | `bn` | `bn` | 34 MB | download once |
 | Gujarati | ગુજરાતી | `gu` | `gu-bn-pa-si-or-as` | 37 MB | download once |
 | Punjabi | ਪੰਜਾਬੀ | `pa` | `gu-bn-pa-si-or-as` | 37 MB | download once |
 | Odia | ଓଡ଼ିଆ | `or` | `gu-bn-pa-si-or-as` | 37 MB | download once |
 | Assamese | অসমীয়া | `as` | `gu-bn-pa-si-or-as` | 37 MB | download once |
-| English | English | `en` | `en-es-it-pt` | 31 MB | download once |
+| English | English | `en` | `en-es-it-pt` | 31 MB | ✅ |
 
 Sizes are the unpacked model files on disk.
 

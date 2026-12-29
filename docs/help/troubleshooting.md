@@ -25,9 +25,18 @@ flowchart TD
 
 # The shortcut does nothing
 
-1. **Is Kaapi running?** Look for its icon in the menu bar or tray. If not, open it.
-2. **Is another app using the same keys?** Open Kaapi. A warning appears under **Shortcut** when it couldn't register. Click **Change…** and pick another combination such as `Ctrl+Alt+K`.
-3. **Linux on Wayland?** Global shortcuts don't work there. Use the tray's **Start / stop dictation**. See [Linux install](../start/install-linux.md#x11-or-wayland).
+Kaapi watches the keyboard with an event tap, like Hex and Handy. macOS only lets it see your keys when it has:
+
+1. **Accessibility** (System Settings › Privacy & Security › Accessibility), and on **macOS 27.3 and later** also the keystroke switch under **Privacy & Security › System & App Protection Override**. Kaapi only appears in that list after it asks, so press **Allow…** in Kaapi first.
+2. **Input Monitoring** (Privacy & Security › Input Monitoring).
+
+Then check:
+
+- **Is the new Kaapi the one running?** Quit Kaapi from the menu bar before opening a newly installed copy; otherwise the old one keeps running.
+- **Switches that look on but don't work.** A rebuilt or re-signed Kaapi can leave entries that belong to the old copy. In Kaapi, **General › Reset…** (or `tccutil reset Accessibility app.kaapi.voice`, then `PostEvent` and `ListenEvent`), then allow again.
+- **The log.** `~/Library/Logs/app.kaapi.voice/Kaapi.log` shows a `macOS permissions:` line at start, and `keyboard listener: key presses are arriving` once macOS delivers keys. If that second line never appears, a permission is still missing.
+- **Secure Input.** While a password field or a terminal with *Secure Keyboard Entry* is focused, macOS hides keys from every app.
+- **Linux:** see the Linux hint in General (keyboard access needs the `input` group or the .deb / .rpm rule).
 
 # Kaapi hears nothing
 

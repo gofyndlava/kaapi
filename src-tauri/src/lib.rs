@@ -1,6 +1,8 @@
 mod dictation;
+mod keys;
 mod meeting_capture;
 mod meetings;
+mod mic_activity;
 mod paste;
 mod permissions;
 mod recorder;
@@ -33,6 +35,8 @@ struct PackInfo {
     installed: bool,
     downloading: bool,
     size_mb: u32,
+    /// Ships with the app (can't be removed).
+    bundled: bool,
 }
 
 #[derive(Serialize)]
@@ -44,6 +48,14 @@ struct AppState {
     permissions: permissions::Status,
     history: Vec<HistoryEntry>,
     shortcut_error: Option<String>,
+    /// The shortcut as people should see it ("⌥", "⌃Space").
+    shortcut_display: String,
+    /// Whether the low-level keyboard listener runs (needed for modifier-only shortcuts like Option).
+    shortcut_listening: bool,
+    /// "Paste last dictation" shortcut as people should see it; empty = off.
+    paste_last_display: String,
+    vocabulary: Vec<kaapi_core::vocabulary::Entry>,
+    microphones: Vec<String>,
     data_dir: String,
     meetings_dir: String,
 }
@@ -58,14 +70,20 @@ fn build_state(d: &Arc<Dictation>, app: &AppHandle) -> AppState {
             .into_iter()
             .map(|p| PackInfo {
                 name: p,
-                installed: d.models.is_installed(p),
+                installed: d.models.is_available(p),
                 downloading: downloading.iter().any(|x| x == p),
                 size_mb: lang::pack_size_mb(p),
+                bundled: lang::is_bundled(p) || d.models.is_bundled_copy(p),
             })
             .collect(),
         permissions: permissions::status(),
         history: d.store.load_history(),
         shortcut_error: d.shortcut_error.lock().unwrap().clone(),
+        shortcut_display: d.shortcut_display(),
+        shortcut_listening: d.shortcut_listening(),
+        paste_last_display: d.paste_last_display(),
+        vocabulary: d.vocabulary(),
+        microphones: recorder::microphones(),
         data_dir: d.store.dir().display().to_string(),
         meetings_dir: app.try_state::<Arc<Meetings>>().map(|m| m.root().display().to_string()).unwrap_or_default(),
     }
@@ -81,12 +99,19 @@ fn save_settings(d: Dict, app: AppHandle, settings: Settings) -> Result<AppState
     if lang::find(&settings.language).is_none() {
         return Err(format!("unknown language '{}'", settings.language));
     }
+    kaapi_core::shortcut::parse(&settings.shortcut)?;
+    if !settings.paste_last_shortcut.trim().is_empty() {
+        kaapi_core::shortcut::parse(&settings.paste_last_shortcut)?;
+    }
     let old = d.settings();
     d.store.save_settings(&settings).map_err(|e| e.to_string())?;
     *d.settings.lock().unwrap() = settings.clone();
     d.set_mode(settings.mode);
-    if settings.shortcut != old.shortcut {
+    if settings.shortcut != old.shortcut || settings.paste_last_shortcut != old.paste_last_shortcut {
         d.apply_shortcut();
+    }
+    if settings.history_retention != old.history_retention {
+        let _ = d.store.prune_history(settings.history_retention);
     }
     if settings.launch_at_login != old.launch_at_login {
         let al = app.autolaunch();
@@ -106,9 +131,29 @@ fn download_pack(d: Dict, pack: String) -> Result<(), String> {
     d.inner().download_pack(&pack)
 }
 
+/// The window polls this while open. When a keyboard permission changes, the listener is reopened: a tap
+/// opened before the grant can stay deaf.
 #[tauri::command]
-fn check_permissions() -> permissions::Status {
-    permissions::status()
+fn check_permissions(d: Dict) -> permissions::Status {
+    static LAST: std::sync::Mutex<Option<(bool, bool)>> = std::sync::Mutex::new(None);
+    let st = permissions::status();
+    let now = (st.accessibility, st.input_monitoring);
+    let mut last = LAST.lock().unwrap();
+    if last.is_some_and(|l| l != now) {
+        log::info!("keyboard permissions changed; {}", permissions::describe());
+        d.restart_keys();
+    }
+    *last = Some(now);
+    st
+}
+
+/// Clear Kaapi's keyboard permission entries (stale after a rebuild) and ask again, then restart the listener.
+#[tauri::command]
+fn reset_keyboard_permissions(app: AppHandle, d: Dict) -> Result<(), String> {
+    permissions::reset_keyboard_permissions(&app.config().identifier)?;
+    log::info!("{}", permissions::describe());
+    d.restart_keys();
+    Ok(())
 }
 
 /// Show the OS prompt if there is one, and open the matching System Settings pane.
@@ -136,6 +181,76 @@ fn copy_text(app: AppHandle, text: String) -> Result<(), String> {
 #[tauri::command]
 fn clear_history(d: Dict) -> Result<(), String> {
     d.store.clear_history().map_err(|e| e.to_string())
+}
+
+/// "Press your new shortcut": key events arrive as `shortcut-capture` events; the backend saves the result.
+#[tauri::command]
+fn shortcut_capture_start(d: Dict, which: Option<String>) -> Result<(), String> {
+    d.start_shortcut_capture(which.as_deref().unwrap_or("dictate"))
+}
+
+// ---- History, Vocabulary, Sounds (as in Hex) -------------------------------------------------------
+
+#[tauri::command]
+fn history_update(d: Dict, id: u64, text: String) -> Result<HistoryEntry, String> {
+    if text.trim().is_empty() {
+        return Err("A dictation can't be empty. Delete it instead.".into());
+    }
+    d.store.update_history(id, &text).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn history_delete(d: Dict, id: u64) -> Result<Vec<HistoryEntry>, String> {
+    d.store.delete_history(id).map_err(|e| e.to_string())?;
+    Ok(d.store.load_history())
+}
+
+#[tauri::command]
+fn vocabulary_save(d: Dict, entries: Vec<kaapi_core::vocabulary::Entry>) -> Result<Vec<kaapi_core::vocabulary::Entry>, String> {
+    d.set_vocabulary(entries)
+}
+
+#[tauri::command]
+fn preview_sound(d: Dict, set: String, volume: f32) {
+    d.preview_sound(&set, volume.clamp(0.0, 1.0));
+}
+
+#[tauri::command]
+fn paste_last(d: Dict) {
+    let d = d.inner().clone();
+    std::thread::spawn(move || d.paste_last());
+}
+
+#[tauri::command]
+fn delete_pack(d: Dict, app: AppHandle, pack: String) -> Result<AppState, String> {
+    if d.language().pack == pack {
+        return Err("Pick another language before removing the one you dictate in".into());
+    }
+    d.unload_engine();
+    d.models.remove(&pack).map_err(|e| e.to_string())?;
+    Ok(build_state(&d, &app))
+}
+
+/// The call Kaapi is offering to record (for the offer card when it opens).
+#[tauri::command]
+fn call_offer_current(m: Meet, d: Dict) -> Option<serde_json::Value> {
+    m.current_offer().map(|a| serde_json::json!({ "id": a.id, "label": a.label, "language": d.language().name }))
+}
+
+/// "record", "dismiss" or "never" from the offer card.
+#[tauri::command]
+fn call_offer_respond(m: Meet, action: String) -> Result<MeetingState, String> {
+    m.inner().respond_offer(&action)
+}
+
+#[tauri::command]
+fn meeting_rename(m: Meet, id: String, title: String) -> Result<Meeting, String> {
+    m.rename(&id, &title)
+}
+
+#[tauri::command]
+fn shortcut_capture_cancel(d: Dict) {
+    d.cancel_shortcut_capture();
 }
 
 #[tauri::command]
@@ -222,11 +337,12 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", "Open Kaapi", true, None::<&str>)?;
     let toggle = MenuItem::with_id(app, "toggle", "Start / stop dictation", true, None::<&str>)?;
     let cancel = MenuItem::with_id(app, "cancel", "Cancel recording", true, None::<&str>)?;
+    let paste_last = MenuItem::with_id(app, "paste_last", "Paste last dictation", true, None::<&str>)?;
     let meeting = MenuItem::with_id(app, "meeting", "Start / stop meeting", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Kaapi", true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
-        &[&open, &toggle, &cancel, &PredefinedMenuItem::separator(app)?, &meeting, &PredefinedMenuItem::separator(app)?, &quit],
+        &[&open, &toggle, &cancel, &paste_last, &PredefinedMenuItem::separator(app)?, &meeting, &PredefinedMenuItem::separator(app)?, &quit],
     )?;
     let mut tray = TrayIconBuilder::with_id("kaapi")
         .tooltip("Kaapi")
@@ -241,6 +357,12 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
             "cancel" => {
                 if let Some(d) = app.try_state::<Arc<Dictation>>() {
                     d.cancel();
+                }
+            }
+            "paste_last" => {
+                if let Some(d) = app.try_state::<Arc<Dictation>>() {
+                    let d = d.inner().clone();
+                    std::thread::spawn(move || d.paste_last());
                 }
             }
             "meeting" => toggle_meeting(app),
@@ -264,6 +386,20 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     }
     tray.build(app)?;
     Ok(())
+}
+
+/// macOS puts background apps without visible windows into App Nap, which can stall the keyboard listener's
+/// run loop so the shortcut stops responding. Hex opts out for the same reason; so does Kaapi, for good.
+#[cfg(target_os = "macos")]
+fn opt_out_of_app_nap() {
+    use objc2_foundation::{NSActivityOptions, NSProcessInfo, NSString};
+    let info = NSProcessInfo::processInfo();
+    let reason = NSString::from_str("Kaapi listens for its dictation shortcut");
+    let token = info.beginActivityWithOptions_reason(
+        NSActivityOptions::UserInitiatedAllowingIdleSystemSleep | NSActivityOptions::LatencyCritical,
+        &reason,
+    );
+    std::mem::forget(token); // the activity lasts as long as Kaapi runs
 }
 
 fn create_overlay(app: &AppHandle) -> tauri::Result<()> {
@@ -309,13 +445,23 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
             let dict = Dictation::new(handle.clone())?;
+            // Kaapi always lives in the menu bar; the Dock icon is optional (applies at launch, as in Hex)
+            #[cfg(target_os = "macos")]
+            if !dict.settings().show_in_dock {
+                app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            }
             app.manage(dict.clone());
             let meetings = Meetings::new(handle.clone(), dict.clone());
             app.manage(meetings.clone());
+            meetings.start_call_watch();
             std::thread::spawn(move || meetings.sweep());
 
             create_overlay(&handle)?;
             setup_tray(&handle)?;
+            #[cfg(target_os = "macos")]
+            opt_out_of_app_nap();
+            log::info!("{}", permissions::describe());
+            dict.start_keys();
             dict.apply_shortcut();
             // The speech model is NOT loaded at startup: it loads when you start talking and is freed when idle,
             // so Kaapi waiting in the menu bar doesn't hold its 55 MB.
@@ -324,7 +470,7 @@ pub fn run() {
             // Show the window on first run or whenever something needs the user's attention.
             let s = dict.settings();
             let needs_attention = !s.onboarded
-                || !dict.models.is_installed(dict.language().pack)
+                || !dict.models.is_available(dict.language().pack)
                 || !permissions::microphone_granted()
                 || !permissions::accessibility_granted();
             if needs_attention {
@@ -346,12 +492,24 @@ pub fn run() {
             save_settings,
             download_pack,
             check_permissions,
+            reset_keyboard_permissions,
             request_permission,
             open_url,
             copy_text,
             clear_history,
             toggle_dictation,
             cancel_dictation,
+            shortcut_capture_start,
+            shortcut_capture_cancel,
+            history_update,
+            history_delete,
+            vocabulary_save,
+            preview_sound,
+            paste_last,
+            delete_pack,
+            meeting_rename,
+            call_offer_current,
+            call_offer_respond,
             meeting_state,
             meeting_start,
             meeting_stop,

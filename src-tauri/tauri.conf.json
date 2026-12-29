@@ -20,7 +20,7 @@
     "category": "Productivity",
     "shortDescription": "Free, offline voice typing for Kannada, Telugu, Tamil and other Indian languages",
     "longDescription": "Kaapi types what you say, in Kannada, Telugu, Tamil, Malayalam, Hindi and more, into any app. Everything runs on your computer: no cloud, no account.",
-    "copyright": "Copyright \u00a9 Kaapi contributors. GPL-3.0-or-later.",
+    "copyright": "Copyright © Kaapi contributors. GPL-3.0-or-later.",
     "license": "GPL-3.0-or-later",
     "icon": [
       "icons/32x32.png",
@@ -41,12 +41,20 @@
       "deb": {
         "depends": [
           "libasound2 | libasound2t64"
-        ]
+        ],
+        "files": {
+          "/usr/lib/udev/rules.d/70-kaapi-input.rules": "linux/70-kaapi-input.rules"
+        },
+        "postInstallScript": "linux/postinst.sh"
       },
       "rpm": {
         "depends": [
           "alsa-lib"
-        ]
+        ],
+        "files": {
+          "/usr/lib/udev/rules.d/70-kaapi-input.rules": "linux/70-kaapi-input.rules"
+        },
+        "postInstallScript": "linux/postinst.sh"
       }
     }
   }

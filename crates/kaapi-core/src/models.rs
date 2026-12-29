@@ -65,6 +65,34 @@ impl ModelStore {
         self.dirs().map(|d| d.join(VAD_NAME)).find(|p| p.is_file())
     }
 
+    /// Whether `pack` came with the app (read-only) rather than being downloaded into the data folder.
+    pub fn is_bundled_copy(&self, pack: &str) -> bool {
+        let n = Self::file_name(pack);
+        self.search.iter().any(|d| d.join(&n).is_file())
+    }
+
+    /// Delete a downloaded pack to free disk space. Packs that came with the app can't be removed.
+    pub fn remove(&self, pack: &str) -> Result<()> {
+        if self.is_bundled_copy(pack) {
+            return Err(Error::msg("This language came with Kaapi and can't be removed"));
+        }
+        let p = self.dir.join(Self::file_name(pack));
+        if !p.is_file() {
+            return Err(Error::msg("That language isn't downloaded"));
+        }
+        fs::remove_file(p)?;
+        Ok(())
+    }
+
+    /// Usable without a download: unpacked already, or shipped compressed with the app (unpacked on first use).
+    /// English, Hindi and the South Indian pack come with every installer this way.
+    pub fn is_available(&self, pack: &str) -> bool {
+        let in_search = |name: String| self.search.iter().any(|d| d.join(&name).is_file());
+        let pack_ok = self.pack_path(pack).is_some() || in_search(format!("{}.gz", Self::file_name(pack)));
+        let vad_ok = self.vad_path().is_some() || in_search(format!("{VAD_NAME}.gz"));
+        pack_ok && vad_ok
+    }
+
     pub fn is_installed(&self, pack: &str) -> bool {
         self.pack_path(pack).is_some() && self.vad_path().is_some()
     }
@@ -199,6 +227,33 @@ mod tests {
         assert!(store.ensure("bad", &mut |_| {}).is_err());
         assert!(!dst.path().join("bad.tzf").exists());
         assert!(!dst.path().join("bad.tzf.part").exists());
+    }
+
+    #[test]
+    fn bundled_gz_counts_as_available_and_unpacks_on_ensure() {
+        let bundled = tempfile::tempdir().unwrap();
+        let data = tempfile::tempdir().unwrap();
+        fs::write(bundled.path().join("silero_vad.onnx.gz"), gz(b"v")).unwrap();
+        fs::write(bundled.path().join("hi.tzf.gz"), gz(b"hindi")).unwrap();
+        let store = ModelStore::new(data.path()).with_search_dir(bundled.path()).with_base_url("http://127.0.0.1:9");
+        assert!(store.is_available("hi"), "shipped compressed: no download needed");
+        assert!(!store.is_installed("hi"));
+        assert!(!store.is_available("bn"));
+        store.ensure("hi", &mut |_| {}).unwrap(); // unpacks locally, never touches the network
+        assert!(store.is_installed("hi"));
+    }
+
+    #[test]
+    fn remove_only_downloaded_packs() {
+        let bundled = tempfile::tempdir().unwrap();
+        let data = tempfile::tempdir().unwrap();
+        fs::write(bundled.path().join("b.tzf"), b"m").unwrap();
+        fs::write(data.path().join("d.tzf"), b"m").unwrap();
+        let store = ModelStore::new(data.path()).with_search_dir(bundled.path());
+        assert!(store.remove("b").is_err());
+        assert!(store.remove("d").is_ok());
+        assert!(!data.path().join("d.tzf").exists());
+        assert!(store.remove("d").is_err());
     }
 
     #[test]

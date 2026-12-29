@@ -25,9 +25,13 @@ generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }
 | Permission | Why Kaapi needs it | Where |
 |---|---|---|
 | Microphone | To hear you | System Settings → Privacy & Security → Microphone |
-| Accessibility | To press ⌘V for you so text lands at your cursor | System Settings → Privacy & Security → Accessibility |
+| Accessibility | To see your shortcut and press ⌘V for you | System Settings → Privacy & Security → Accessibility |
+| Keystrokes (macOS 27.3 and later) | Without it the shortcut and pasting silently do nothing | System Settings → Privacy & Security → **System & App Protection Override** → click ⓘ next to Kaapi → turn it on |
+| Input Monitoring | To see your shortcut in every app | System Settings → Privacy & Security → Input Monitoring |
 
-   After switching Accessibility on, **quit and reopen Kaapi** once. macOS only applies it on restart.
+   Kaapi's **General** page lists only the switches that are still off, with a button for each. Kaapi appears in the System & App Protection Override list only after it has asked, so press **Open…** in Kaapi first.
+
+   **More than one Kaapi in a list** (for example "Kaapi · 5 apps"): each differently signed copy counts as a new app, and a switch can belong to an old one. Press **Reset…** in Kaapi (or run `bash scripts/doctor-macos.sh --reset`), then allow each permission again for the copy you have open. Builds made with `scripts/build-local.sh` are always signed with the same identity, so this happens once.
 
 5. **Try it.** Follow [your first dictation](first-dictation.md).
 
@@ -40,7 +44,7 @@ flowchart TD
     R --> P[Grant Microphone]
     P --> A[Grant Accessibility]
     A --> Q[Quit and reopen Kaapi]
-    Q --> T[✅ Ready: press Ctrl Shift Space]
+    Q --> T[✅ Ready: hold Option and speak]
 ```
 
 # If something goes wrong

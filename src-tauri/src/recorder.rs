@@ -17,8 +17,51 @@ const MAX_SAMPLES: usize = MAX_SECONDS * audio::TARGET_RATE as usize;
 
 type LevelFn = Arc<dyn Fn(f32) + Send + Sync>;
 
+/// Which microphone to record with.
+#[derive(Debug, Clone, Default)]
+pub struct MicChoice {
+    /// Device name; empty = the system default.
+    pub name: String,
+    /// If the default is a Bluetooth headset, use the computer's own microphone instead (as in Hex).
+    pub prefer_builtin: bool,
+}
+
+/// Names of the input devices, for the settings window.
+pub fn microphones() -> Vec<String> {
+    cpal::default_host().input_devices().map(|ds| ds.filter_map(|d| d.name().ok()).collect()).unwrap_or_default()
+}
+
+fn is_bluetooth(name: &str) -> bool {
+    let n = name.to_lowercase();
+    ["airpods", "bluetooth", "headset", "buds", "beats", "wh-1000", "bose", "jabra", "hands-free", "handsfree"].iter().any(|k| n.contains(k))
+}
+
+fn is_builtin(name: &str) -> bool {
+    let n = name.to_lowercase();
+    ["macbook", "built-in", "internal", "imac", "microphone array", "realtek"].iter().any(|k| n.contains(k))
+}
+
+/// The device to record from, following `choice`. Falls back to the system default.
+pub fn pick_input(host: &cpal::Host, choice: &MicChoice) -> Option<cpal::Device> {
+    let named = |want: &str| host.input_devices().ok()?.find(|d| d.name().map(|n| n == want).unwrap_or(false));
+    if !choice.name.is_empty() {
+        if let Some(d) = named(&choice.name) {
+            return Some(d);
+        }
+        log::warn!("microphone \"{}\" not found, using the default", choice.name);
+    }
+    let default = host.default_input_device()?;
+    if choice.prefer_builtin && default.name().map(|n| is_bluetooth(&n)).unwrap_or(false) {
+        if let Some(builtin) = host.input_devices().ok()?.find(|d| d.name().map(|n| is_builtin(&n) && !is_bluetooth(&n)).unwrap_or(false)) {
+            log::info!("default microphone is Bluetooth; recording with {} instead", builtin.name().unwrap_or_default());
+            return Some(builtin);
+        }
+    }
+    Some(default)
+}
+
 enum Cmd {
-    Start { level: LevelFn, reply: Sender<Result<(), String>> },
+    Start { level: LevelFn, mic: MicChoice, reply: Sender<Result<(), String>> },
     Stop { reply: Sender<Option<Vec<f32>>> },
 }
 
@@ -40,9 +83,9 @@ impl Recorder {
                 let mut active: Option<Active> = None;
                 while let Ok(cmd) = rx.recv() {
                     match cmd {
-                        Cmd::Start { level, reply } => {
+                        Cmd::Start { level, mic, reply } => {
                             active = None; // drop any previous stream first
-                            match open(level) {
+                            match open(level, &mic) {
                                 Ok(a) => {
                                     active = Some(a);
                                     let _ = reply.send(Ok(()));
@@ -68,9 +111,9 @@ impl Recorder {
     }
 
     /// Start capturing from the default microphone. `on_level` gets a 0..1 loudness ~20×/s.
-    pub fn start(&self, on_level: impl Fn(f32) + Send + Sync + 'static) -> Result<(), String> {
+    pub fn start(&self, mic: MicChoice, on_level: impl Fn(f32) + Send + Sync + 'static) -> Result<(), String> {
         let (reply, rx) = mpsc::channel();
-        self.tx.send(Cmd::Start { level: Arc::new(on_level), reply }).map_err(|_| "recorder thread is gone".to_string())?;
+        self.tx.send(Cmd::Start { level: Arc::new(on_level), mic, reply }).map_err(|_| "recorder thread is gone".to_string())?;
         rx.recv_timeout(Duration::from_secs(10)).map_err(|_| "microphone did not start in time".to_string())?
     }
 
@@ -82,9 +125,9 @@ impl Recorder {
     }
 }
 
-fn open(level: LevelFn) -> Result<Active, String> {
+fn open(level: LevelFn, mic: &MicChoice) -> Result<Active, String> {
     let host = cpal::default_host();
-    let device = host.default_input_device().ok_or_else(|| "No microphone found".to_string())?;
+    let device = pick_input(&host, mic).ok_or_else(|| "No microphone found".to_string())?;
     let supported = device.default_input_config().map_err(|e| format!("Cannot read microphone settings: {e}"))?;
     let rate = supported.sample_rate().0;
     let channels = supported.channels();

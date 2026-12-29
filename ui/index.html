@@ -7,139 +7,298 @@
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<header>
-  <div class="logo">☕</div>
-  <h1>Kaapi</h1>
-  <span class="ver" id="ver"></span>
-</header>
-<div class="tag">Hot, fast, offline voice typing for Kannada, Telugu, Tamil &amp; more. Nothing leaves your computer.</div>
+<div class="app">
+  <!-- ======================================================== sidebar -->
+  <aside class="sidebar" aria-label="Kaapi">
+    <div class="brand"><span class="mark" aria-hidden="true">K</span><span>Kaapi</span></div>
+    <label class="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+      <input id="find" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false" />
+      <kbd id="findKey">⌘K</kbd>
+    </label>
+    <nav class="nav" id="nav" role="tablist" aria-orientation="vertical">
+      <button role="tab" data-pane="general"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4"/></svg>General</button>
+      <button role="tab" data-pane="history"><svg viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2.3 2.6v2.6h2.6M8 5v3.2l2 1.3"/></svg>History</button>
+      <button role="tab" data-pane="meetings"><svg viewBox="0 0 16 16"><rect x="5.5" y="1.8" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v1.8"/></svg>Meetings<span class="dot hidden" id="recDot" aria-label="Recording"></span></button>
+      <button role="tab" data-pane="vocabulary"><svg viewBox="0 0 16 16"><path d="M3 2.5h7.5a2 2 0 0 1 2 2v9h-8a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M3 12a1.5 1.5 0 0 1 1.5-1.5h8"/></svg>Vocabulary</button>
+      <button role="tab" data-pane="languages"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.8 1.7 2.6 3.7 2.6 6S9.8 12.3 8 14C6.2 12.3 5.4 10.3 5.4 8S6.2 3.7 8 2z"/></svg>Languages</button>
+      <button role="tab" data-pane="shortcuts"><svg viewBox="0 0 16 16"><rect x="1.8" y="4" width="12.4" height="8.4" rx="1.6"/><path d="M4.5 7h.01M7 7h.01M9.5 7h.01M12 7h.01M5 9.8h6"/></svg>Shortcuts</button>
+      <div class="grow"></div>
+      <button role="tab" data-pane="about"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 4.8h.01"/></svg>About</button>
+    </nav>
+    <div class="results hidden" id="results" role="listbox" aria-label="Search results"></div>
+  </aside>
 
-<nav class="tabs" role="tablist">
-  <button role="tab" id="tabBtn-dictation" aria-selected="true" data-tab="dictation">Dictation</button>
-  <button role="tab" id="tabBtn-meetings" aria-selected="false" data-tab="meetings">Meetings <span class="rec-dot hidden" id="recDot"></span></button>
-</nav>
+  <!-- ======================================================== panes -->
+  <main class="panel">
 
-<main id="tab-dictation">
-  <section id="setup">
-    <h2>Getting ready</h2>
-    <div id="checklist"></div>
-    <div id="allset" class="ready hidden"></div>
-  </section>
+    <!-- ---------------------------------------------- General -->
+    <section class="pane" id="pane-general" aria-labelledby="h-general">
+      <header class="pane-head"><h1 id="h-general">General</h1></header>
+      <div class="pane-body">
+        <div class="attention hidden" id="attention"></div>
 
-  <section>
-    <h2>Language</h2>
-    <div class="chips" id="langs"></div>
-    <div class="row" style="padding-top:10px"><small>One language per recording. Switch any time here, or from the tray menu.</small></div>
-  </section>
+        <h2 class="group">Dictation</h2>
+        <div class="card">
+          <div class="row" data-find="shortcut hotkey key dictation hold option">
+            <div class="text"><div class="title">Dictation shortcut</div><div class="desc" id="modeHelp"></div></div>
+            <div class="ctl">
+              <span class="keys" id="shortcut"></span>
+              <button class="btn" id="changeShortcut">Change…</button>
+              <button class="btn hidden" id="cancelShortcut">Cancel</button>
+            </div>
+          </div>
+          <div class="row hidden" id="captureHint"><div class="text"><div class="desc">Press the keys you want, or a modifier on its own (for example Right ⌥). Esc cancels.</div></div></div>
+          <div class="row stuck hidden" id="captureStuck">
+            <div class="text"><div class="title">Kaapi isn't receiving your key presses</div><div class="desc">macOS is keeping the keyboard from Kaapi. Allow Accessibility and Input Monitoring (on macOS 27.3 and later, also System &amp; App Protection Override). If they already look on, reset them: a rebuilt Kaapi can leave old entries behind.</div></div>
+            <div class="ctl"><button class="btn" id="stuckAllow">Open settings</button><button class="btn" id="stuckReset">Reset…</button></div>
+          </div>
+          <div class="row" data-find="mode hold double tap toggle hands-free">
+            <div class="text"><div class="title">Shortcut mode</div><div class="desc">How the shortcut starts and stops a recording</div></div>
+            <div class="ctl"><select id="mode" aria-label="Shortcut mode">
+              <option value="both">Hold, double-tap to lock</option>
+              <option value="toggle">Tap to start and stop</option>
+              <option value="hold">Hold only</option>
+            </select></div>
+          </div>
+          <div class="row" data-find="paste last again previous">
+            <div class="text"><div class="title">Paste last dictation</div><div class="desc">Puts your most recent dictation at the cursor again</div></div>
+            <div class="ctl">
+              <span class="keys" id="pasteLastKeys"></span>
+              <button class="btn" id="changePasteLast">Change…</button>
+              <button class="btn hidden" id="cancelPasteLast">Cancel</button>
+            </div>
+          </div>
+          <div class="row" data-find="language dictation kannada telugu tamil hindi english">
+            <div class="text"><div class="title">Dictation language</div><div class="desc">One language per recording. Change it any time from the menu bar too</div></div>
+            <div class="ctl"><select id="language" aria-label="Dictation language"></select></div>
+          </div>
+          <div class="err hidden" id="shortcutErr"></div>
+          <div class="row hidden" id="linuxHint"><div class="text"><div class="desc">Linux: the .deb and .rpm let Kaapi read the keyboard on X11 and Wayland. With the AppImage, run <code>sudo usermod -aG input $USER</code> once and log in again.</div></div></div>
+        </div>
 
-  <section>
-    <h2>Shortcut</h2>
-    <div class="row">
-      <div class="grow">Press to dictate <small id="modeHelp"></small></div>
-      <span class="kbd" id="shortcut"></span>
-      <button id="changeShortcut">Change…</button>
-    </div>
-    <div class="row">
-      <div class="grow">Mode</div>
-      <select id="mode">
-        <option value="both">Tap to toggle, or hold to talk</option>
-        <option value="toggle">Tap to start, tap to stop</option>
-        <option value="hold">Hold to talk</option>
-      </select>
-    </div>
-    <div class="err hidden" id="shortcutErr"></div>
-    <div class="row hidden" id="linuxHint"><small>Linux: global shortcuts work on X11. On Wayland, use "Start / stop dictation" from the tray icon (or bind a key to it in your desktop settings).</small></div>
-  </section>
+        <h2 class="group">Recognition</h2>
+        <div class="card">
+          <button class="row link" id="vocabRow" data-find="vocabulary names terms spelling misheard">
+            <div class="text"><div class="title">Vocabulary</div><div class="desc">Names and terms Kaapi should spell your way</div></div>
+            <div class="ctl"><span class="muted" id="vocabCount"></span><svg class="chev" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></div>
+          </button>
+        </div>
 
-  <section>
-    <h2>Options</h2>
-    <label class="row"><input type="checkbox" id="autoPaste" /> <span class="grow">Paste at the cursor <small>Off = only copy the text to the clipboard</small></span></label>
-    <label class="row"><input type="checkbox" id="overlay" /> <span class="grow">Show the recording overlay</span></label>
-    <label class="row"><input type="checkbox" id="login" /> <span class="grow">Start Kaapi when I log in</span></label>
-  </section>
+        <h2 class="group">Audio</h2>
+        <div class="card">
+          <div class="row" data-find="microphone mic input device">
+            <div class="text"><div class="title">Microphone</div><div class="desc">What Kaapi listens with</div></div>
+            <div class="ctl"><select id="microphone" aria-label="Microphone"></select></div>
+          </div>
+          <div class="row" data-find="bluetooth airpods headset microphone builtin">
+            <div class="text"><div class="title">Use the computer's microphone instead of Bluetooth</div><div class="desc">A Bluetooth mic switches headphones like AirPods to low-quality call audio</div></div>
+            <div class="ctl"><button class="switch" role="switch" id="preferBuiltin" aria-label="Use the computer's microphone instead of Bluetooth"></button></div>
+          </div>
+          <div class="row" data-find="sounds sound start stop volume">
+            <div class="text"><div class="title">Dictation sounds</div><div class="desc">Played when dictation starts and stops</div></div>
+            <div class="ctl">
+              <select id="soundSet" aria-label="Sound"><option value="soft">Soft</option><option value="pop">Pop</option><option value="click">Click</option><option value="off">Off</option></select>
+              <input type="range" id="soundVol" min="0" max="1" step="0.05" aria-label="Sound volume" />
+              <button class="icon-btn" id="soundPlay" aria-label="Play sound"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z"/></svg></button>
+            </div>
+          </div>
+        </div>
 
-  <section>
-    <h2>Try it</h2>
-    <textarea id="try" placeholder="Click here, then press your shortcut and speak…"></textarea>
-    <div class="row"><button id="toggle" class="primary">Start / stop dictation</button><small>Keeps this box focused so the text lands here.</small></div>
-  </section>
+        <h2 class="group">Output</h2>
+        <div class="card">
+          <div class="row" data-find="paste cursor clipboard copy auto">
+            <div class="text"><div class="title">Paste at the cursor</div><div class="desc">Off: Kaapi only copies the text and you paste it</div></div>
+            <div class="ctl"><button class="switch" role="switch" id="autoPaste" aria-label="Paste at the cursor"></button></div>
+          </div>
+          <div class="row" data-find="recording indicator overlay pill top bottom">
+            <div class="text"><div class="title">Recording indicator</div><div class="desc">The small pill that shows Kaapi is listening</div></div>
+            <div class="ctl"><div class="seg" id="indicator" role="radiogroup" aria-label="Recording indicator">
+              <button role="radio" data-v="top">Top</button><button role="radio" data-v="bottom">Bottom</button><button role="radio" data-v="off">Off</button>
+            </div></div>
+          </div>
+        </div>
 
-  <section>
-    <h2>Language models</h2>
-    <div id="packs"></div>
-  </section>
+        <h2 class="group">Startup</h2>
+        <div class="card">
+          <div class="row" data-find="launch login startup open">
+            <div class="text"><div class="title">Open Kaapi at login</div><div class="desc">Kaapi always stays in the menu bar</div></div>
+            <div class="ctl"><button class="switch" role="switch" id="login" aria-label="Open Kaapi at login"></button></div>
+          </div>
+          <div class="row" id="dockRow" data-find="dock icon show">
+            <div class="text"><div class="title">Show in Dock</div><div class="desc">Takes effect when Kaapi restarts</div></div>
+            <div class="ctl"><button class="switch" role="switch" id="dock" aria-label="Show in Dock"></button></div>
+          </div>
+        </div>
 
-  <section>
-    <h2>History <button id="clearHist" style="float:right;font-size:12px;padding:2px 8px">Clear</button></h2>
-    <div class="hist" id="hist"></div>
-  </section>
-</main>
+        <h2 class="group">Try it</h2>
+        <div class="card pad">
+          <textarea id="try" placeholder="Click here, hold your shortcut and speak…" aria-label="Practice text box"></textarea>
+          <div class="actions-row"><button class="btn" id="toggle">Start / stop without the shortcut</button><span class="desc">Keeps this box focused so the text lands here.</span></div>
+        </div>
+      </div>
+    </section>
 
-<main id="tab-meetings" class="hidden">
-  <section id="meetIdle">
-    <h2>Record a meeting</h2>
-    <div class="row"><input id="meetTitle" type="text" placeholder="Title (optional), e.g. Weekly sync" class="grow" /></div>
-    <div class="row"><div class="grow">Transcribed in <b id="meetLang"></b> <small>Change the language on the Dictation tab before you start.</small></div></div>
-    <div class="row hidden" id="screenRow">
-      <span class="pill bad">!</span>
-      <div class="grow">Screen Recording <small>macOS needs it to hear the other people on the call. Without it Kaapi records only your microphone.</small></div>
-      <button id="allowScreen">Allow…</button>
-    </div>
-    <div class="row"><button id="meetStart" class="primary">Start recording</button><small>No bot joins the call. Your microphone is recorded as <b>You</b>, the call audio as <b>Them</b>.</small></div>
-    <div class="err hidden" id="meetErr"></div>
-  </section>
+    <!-- ---------------------------------------------- History -->
+    <section class="pane hidden" id="pane-history" aria-labelledby="h-history">
+      <header class="pane-head">
+        <h1 id="h-history">History</h1>
+        <label class="field-search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input id="histSearch" type="search" placeholder="Search" aria-label="Search history" /></label>
+        <div class="menu-wrap">
+          <button class="btn" id="histMenuBtn" aria-haspopup="menu">Keep <span id="histKeepLabel"></span><svg class="chev down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
+          <div class="menu hidden" id="histMenu" role="menu">
+            <div class="menu-label">Keep dictations for</div>
+            <button role="menuitemradio" data-keep="day">1 day</button>
+            <button role="menuitemradio" data-keep="week">7 days</button>
+            <button role="menuitemradio" data-keep="month">30 days</button>
+            <button role="menuitemradio" data-keep="forever">Forever</button>
+            <div class="sep"></div>
+            <button role="menuitem" class="danger" id="histClearAll">Clear all history…</button>
+          </div>
+        </div>
+      </header>
+      <div class="split">
+        <div class="list" id="histList" role="listbox" aria-label="Dictations"></div>
+        <div class="detail" id="histDetail"></div>
+      </div>
+    </section>
 
-  <section id="meetLive" class="hidden">
-    <h2>Recording <span id="meetLiveTitle"></span></h2>
-    <div class="row">
-      <div class="clock grow" id="meetClock">00:00</div>
-      <button id="meetPause">Pause</button>
-      <button id="meetMute">Mute my mic</button>
-      <button id="meetStop" class="primary">Stop and save</button>
-    </div>
-    <div class="row"><span class="who">You</span><div class="bar wide"><i id="lvYou"></i></div></div>
-    <div class="row"><span class="who">Them</span><div class="bar wide"><i id="lvThem"></i></div></div>
-    <div class="err hidden" id="themErr"></div>
-  </section>
+    <!-- ---------------------------------------------- Meetings -->
+    <section class="pane hidden" id="pane-meetings" aria-labelledby="h-meetings">
+      <header class="pane-head">
+        <button class="icon-btn hidden" id="meetBack" aria-label="Back"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+        <h1 id="h-meetings">Meetings</h1>
+        <label class="field-search" id="meetSearchBox"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input id="meetSearch" type="search" placeholder="Search" aria-label="Search meetings" /></label>
+        <button class="btn" id="meetSettingsBtn">Settings</button>
+        <button class="btn primary" id="meetStart">Record</button>
+      </header>
 
-  <section id="meetSaving" class="hidden">
-    <h2>Finishing</h2>
-    <div class="row"><small>Transcribing the last few seconds and saving your meeting…</small></div>
-  </section>
+      <div class="live hidden" id="meetLive" aria-live="polite">
+        <span class="rec" aria-hidden="true"></span>
+        <div class="live-main">
+          <div class="live-title"><b id="meetLiveTitle">Recording</b><span class="clock" id="meetClock">00:00</span></div>
+          <div class="meters"><span>You</span><div class="meter"><i id="lvYou"></i></div><span>Them</span><div class="meter them"><i id="lvThem"></i></div></div>
+          <div class="err hidden" id="themErr"></div>
+        </div>
+        <button class="btn" id="meetPause">Pause</button>
+        <button class="btn" id="meetMute">Mute my mic</button>
+        <button class="btn primary" id="meetStop">Stop</button>
+      </div>
+      <div class="live saving hidden" id="meetSaving"><span class="spinner" aria-hidden="true"></span><div class="live-main"><b>Finishing</b><div class="desc">Transcribing the last few seconds and saving…</div></div></div>
+      <div class="err banner hidden" id="meetErr"></div>
 
-  <section id="transcriptBox" class="hidden">
-    <h2 id="transcriptHead">Live transcript</h2>
-    <div class="transcript" id="transcript"></div>
-    <div class="row hidden" id="transcriptActions">
-      <button id="copyTranscript">Copy as Markdown</button>
-      <button id="revealMeeting">Show in folder</button>
-    </div>
-  </section>
+      <div class="split" id="meetSplit">
+        <div class="list" id="meetList" role="listbox" aria-label="Meetings"></div>
+        <div class="detail" id="meetDetail"></div>
+      </div>
 
-  <section>
-    <h2>Past meetings <button id="openMeetFolder" style="float:right;font-size:12px;padding:2px 8px">Open folder</button></h2>
-    <div class="hist" id="meetList"></div>
-  </section>
+      <div class="pane-body hidden" id="meetSettings">
+        <h2 class="group">When a call starts</h2>
+        <div class="card">
+          <div class="row" data-find="detect call meeting zoom teams slack huddle meet automatic record notification">
+            <div class="text"><div class="title">When Kaapi notices a call</div><div class="desc" id="callDetectDesc">Zoom, Teams, Slack huddles, Google Meet and other calls, noticed when they start using the microphone</div></div>
+            <div class="ctl"><select id="callDetection" aria-label="When Kaapi notices a call"><option value="ask">Ask me</option><option value="auto">Record automatically</option><option value="off">Do nothing</option></select></div>
+          </div>
+          <div class="row" data-find="stop call ends hang up automatically">
+            <div class="text"><div class="title">Stop when the call ends</div><div class="desc">Saves the meeting when the call app lets go of the microphone</div></div>
+            <div class="ctl"><button class="switch" role="switch" id="stopWhenEnds" aria-label="Stop when the call ends"></button></div>
+          </div>
+          <div class="row hidden" id="callIgnoreRow" data-find="never ignore call app">
+            <div class="text"><div class="title">Never offered for</div><div class="desc" id="callIgnoreList"></div></div>
+            <div class="ctl"><button class="btn" id="callIgnoreClear">Offer for all again</button></div>
+          </div>
+          <div class="row" data-find="meeting title name">
+            <div class="text"><div class="title">Title for the next recording</div><div class="desc">Optional. Otherwise Kaapi names it by the time of day</div></div>
+            <div class="ctl"><input type="text" id="meetTitle" placeholder="Weekly sync" aria-label="Title for the next recording" /></div>
+          </div>
+          <div class="row">
+            <div class="text"><div class="title">Language</div><div class="desc">Meetings are transcribed in your dictation language</div></div>
+            <div class="ctl"><span class="muted" id="meetLang"></span></div>
+          </div>
+          <div class="row hidden" id="screenRow" data-find="screen recording permission call audio them">
+            <div class="text"><div class="title">Screen &amp; System Audio Recording</div><div class="desc">macOS needs it for Kaapi to hear the other people on the call. Without it Kaapi records only your microphone</div></div>
+            <div class="ctl"><button class="btn" id="allowScreen">Allow…</button></div>
+          </div>
+        </div>
+        <h2 class="group">After a meeting</h2>
+        <div class="card">
+          <div class="row" data-find="keep meetings retention delete">
+            <div class="text"><div class="title">Keep meetings</div><div class="desc">Older ones are deleted automatically</div></div>
+            <div class="ctl"><select id="retention" aria-label="Keep meetings"><option value="forever">Forever</option><option value="month">30 days</option><option value="week">7 days</option><option value="day">1 day</option></select></div>
+          </div>
+          <div class="row" data-find="folder saved files markdown srt vtt">
+            <div class="text"><div class="title">Folder</div><div class="desc" id="meetDir"></div></div>
+            <div class="ctl"><button class="btn" id="openMeetFolder">Open</button></div>
+          </div>
+        </div>
+        <p class="note">Each meeting is a folder with <b>meeting.md</b>, <b>.srt</b> and <b>.vtt</b>. Audio is never saved. No bot joins your call: your microphone is <b>You</b>, the call audio is <b>Them</b>.</p>
+      </div>
+    </section>
 
-  <section>
-    <h2>Keep meetings</h2>
-    <div class="row">
-      <div class="grow">Delete meetings automatically <small id="meetDir"></small></div>
-      <select id="retention">
-        <option value="forever">Never</option>
-        <option value="month">After 30 days</option>
-        <option value="week">After 7 days</option>
-        <option value="day">After 24 hours</option>
-      </select>
-    </div>
-    <div class="row"><small>Each meeting is a folder with <b>meeting.md</b>, <b>.srt</b> and <b>.vtt</b> files. Audio is never saved.</small></div>
-  </section>
-</main>
+    <!-- ---------------------------------------------- Vocabulary -->
+    <section class="pane hidden" id="pane-vocabulary" aria-labelledby="h-vocab">
+      <header class="pane-head"><h1 id="h-vocab">Vocabulary</h1><span class="saved muted" id="vocabSaved"></span><button class="btn primary" id="vocabAdd">Add term</button></header>
+      <div class="pane-body">
+        <p class="lead">Names and terms Kaapi should spell your way. Kaapi listens for them while it recognises, then replaces anything in <b>Misheard as</b> with the term.</p>
+        <div class="card vocab">
+          <div class="vhead"><span>Spell as</span><span>Misheard as <small>comma separated</small></span><span></span></div>
+          <div id="vocabRows"></div>
+        </div>
+      </div>
+    </section>
 
-<footer>
-  Kaapi is free &amp; open source (GPL-3.0). Speech recognition by <a data-url="https://github.com/dkaraush/tinyasr">tinyasr</a>.
-  <a data-url="https://github.com/imlava/kaapi">Source &amp; issues</a>
-</footer>
+    <!-- ---------------------------------------------- Languages -->
+    <section class="pane hidden" id="pane-languages" aria-labelledby="h-langs">
+      <header class="pane-head"><h1 id="h-langs">Languages</h1></header>
+      <div class="pane-body">
+        <p class="lead">Everything runs on this computer. Languages marked <b>Included</b> came with Kaapi; others download once, then work offline.</p>
+        <div id="packs"></div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------- Shortcuts -->
+    <section class="pane hidden" id="pane-shortcuts" aria-labelledby="h-shortcuts">
+      <header class="pane-head"><h1 id="h-shortcuts">Shortcuts</h1></header>
+      <div class="pane-body">
+        <div class="card" id="shortcutRef"></div>
+        <p class="note">Change them in <a data-go="general">General</a>.</p>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------- About -->
+    <section class="pane hidden" id="pane-about" aria-labelledby="h-about">
+      <header class="pane-head"><h1 id="h-about">About</h1></header>
+      <div class="pane-body">
+        <div class="about-hero"><span class="mark big" aria-hidden="true">K</span><div><div class="title">Kaapi <span class="muted" id="ver"></span></div><div class="desc">Free, offline voice typing for Indian languages. Nothing leaves your computer.</div></div></div>
+        <div class="card">
+          <div class="row"><div class="text"><div class="title">Updates</div><div class="desc">New versions are on the website and GitHub</div></div><div class="ctl"><button class="btn" data-url="https://github.com/imlava/kaapi/releases">Releases</button></div></div>
+          <div class="row"><div class="text"><div class="title">Report a problem</div><div class="desc">Wrong words in your language are the most useful reports</div></div><div class="ctl"><button class="btn" data-url="https://github.com/imlava/kaapi/issues/new/choose">Open GitHub</button></div></div>
+          <div class="row"><div class="text"><div class="title">Your data</div><div class="desc" id="dataDir"></div></div></div>
+        </div>
+        <p class="note">Kaapi is free and open source (GPL-3.0). Speech recognition by <a data-url="https://github.com/dkaraush/tinyasr">tinyasr</a>; shortcuts by handy-keys from <a data-url="https://github.com/cjpais/Handy">Handy</a>; design after <a data-url="https://github.com/anomalyco/hex">Hex</a>. <a data-url="https://github.com/imlava/kaapi">Source</a></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ======================================================== onboarding tour -->
+<div class="tour hidden" id="tour" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div class="tour-card">
+    <div class="steps" id="tourSteps"></div>
+    <h1 id="tourTitle"></h1>
+    <p class="desc" id="tourText"></p>
+    <div id="tourBody"></div>
+    <div class="tour-foot"><button class="btn ghost" id="tourSkip">Skip</button><span class="grow"></span><button class="btn" id="tourBack">Back</button><button class="btn primary" id="tourNext">Continue</button></div>
+  </div>
+</div>
+
+<!-- ======================================================== confirm + toast -->
+<div class="scrim hidden" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="dialog"><h2 id="confirmTitle"></h2><p class="desc" id="confirmText"></p>
+    <div class="tour-foot"><span class="grow"></span><button class="btn" id="confirmNo">Cancel</button><button class="btn danger" id="confirmYes">Delete</button></div></div>
+</div>
+<div class="toast hidden" id="toast" role="status"></div>
+
 <script src="app.js"></script>
 <script src="meetings.js"></script>
 </body>

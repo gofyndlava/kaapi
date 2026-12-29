@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Kaapi</title>
+<style>
+  /* The "record this call?" card, after Hex's meeting capsule: always dark, compact, top-right. */
+  html, body { margin: 0; background: transparent; font: 13px/18px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; overflow: hidden; }
+  .card { position: absolute; inset: 6px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px;
+    background: rgba(22, 22, 25, .96); color: #ececef; box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 0 .5px rgba(255,255,255,.12);
+    animation: in .18s ease-out; }
+  @keyframes in { from { transform: translateY(-6px); opacity: 0; } }
+  .rec { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(229,72,77,.16); }
+  .rec i { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .text { flex: 1; min-width: 0; }
+  .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .desc { color: #a0a0aa; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .desc a { color: #a0a0aa; text-decoration: underline; cursor: default; }
+  .desc a:hover { color: #ececef; }
+  button { font: inherit; font-weight: 500; height: 28px; padding: 0 12px; border: 0; border-radius: 8px; cursor: default; }
+  .primary { background: #fff; color: #111; }
+  .primary:hover { background: #e6e6ea; }
+  .ghost { background: rgba(255,255,255,.08); color: #ececef; }
+  .ghost:hover { background: rgba(255,255,255,.14); }
+</style>
+</head>
+<body>
+  <div class="card" role="alertdialog" aria-labelledby="title" aria-describedby="desc">
+    <div class="rec" aria-hidden="true"><i></i></div>
+    <div class="text">
+      <div class="title" id="title">Call detected</div>
+      <div class="desc" id="desc">Record it with Kaapi?</div>
+      <div class="desc"><a id="never">Never for this app</a></div>
+    </div>
+    <button class="ghost" id="dismiss">Not now</button>
+    <button class="primary" id="record">Record</button>
+  </div>
+<script>
+  const { invoke } = window.__TAURI__.core;
+  const { listen } = window.__TAURI__.event;
+  const $ = (id) => document.getElementById(id);
+  let label = '';
+  function show(p) {
+    label = p.label;
+    $('title').textContent = p.label;
+    $('desc').textContent = `Record it in ${p.language}?`;
+  }
+  listen('call-offer', (e) => show(e.payload));
+  invoke('call_offer_current').then((p) => p && show(p)).catch(() => {});
+  const respond = (action) => invoke('call_offer_respond', { action }).catch(() => {});
+  $('record').addEventListener('click', () => respond('record'));
+  $('dismiss').addEventListener('click', () => respond('dismiss'));
+  $('never').addEventListener('click', () => respond('never'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') respond('dismiss'); if (e.key === 'Enter') respond('record'); });
+</script>
+</body>
+</html>

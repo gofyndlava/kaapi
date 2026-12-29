@@ -37,7 +37,7 @@ sequenceDiagram
     participant P as Paste
     participant A as Target app
 
-    U->>HK: press Ctrl+Shift+Space
+    U->>HK: hold Option (Ctrl+Space on Windows / Linux)
     HK->>D: on_press
     D->>R: start(level callback)
     D->>E: load model in the background (0.2–0.3 s, while you talk)

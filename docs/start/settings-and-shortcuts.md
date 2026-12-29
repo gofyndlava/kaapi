@@ -10,31 +10,55 @@ generated: { by: claude/opus-5.5, at: 2026-12-28T15:30:00Z }
 
 # Settings
 
+The window has a sidebar like Hex's: **General**, **History**, **Meetings**, **Vocabulary**, **Languages**, **Shortcuts** and **About**. Press **⌘K** (Ctrl+K) to search every setting.
+
+## General
+
 | Setting | Default | What it does |
 |---|---|---|
-| Language | Kannada | The language your next recording is understood in. |
-| Shortcut | `Ctrl+Shift+Space` | Click **Change…** and press a new combination. The key combination that starts and stops dictation, system wide. Needs at least one modifier (Ctrl, Alt/Option, Shift, Cmd) plus a key, or a function key on its own. |
-| Shortcut mode | Tap to toggle, or hold to talk | See the table below. |
-| Paste at the cursor | On | Off means Kaapi only copies the text and you paste it yourself. |
-| Show the recording overlay | On | The small bar at the bottom of the screen while recording. |
-| Start Kaapi when I log in | Off | Start Kaapi when you sign in. |
-| Keep meetings | Never delete | How long meeting transcripts are kept before Kaapi removes them. See [Record a meeting](meetings.md). |
-| History | Last 200 | Recent dictations, kept on your computer. Copy any of them again, or **Clear** them all. |
+| Dictation shortcut | **⌥ Option** (Mac), **Ctrl+Space** (Windows, Linux) | Click **Change…** and press what you want: a modifier on its own (⌥, Right ⌥, fn, Right ⌘), modifiers together (⌃⇧), or modifiers plus a key (⌃Space). Esc cancels. Same defaults as Hex. |
+| Shortcut mode | Hold, double-tap to lock | See the table below. |
+| Paste last dictation | **⌥⇧V** (Mac), **Ctrl+Alt+V** | Puts your most recent dictation at the cursor again. Also in the menu bar. |
+| Dictation language | Kannada | The language your next recording is understood in. |
+| Vocabulary | none | Opens the Vocabulary pane. |
+| Microphone | System default | What Kaapi records with. |
+| Use the computer's microphone instead of Bluetooth | On | A Bluetooth mic switches headphones like AirPods to low-quality call audio. |
+| Dictation sounds | Soft, 50 % | Played when recording starts and stops. Soft, Pop, Click or Off. |
+| Paste at the cursor | On | Off: Kaapi only copies the text and you paste it. |
+| Recording indicator | Top | The pill that shows Kaapi is listening: top or bottom of the screen, or off. |
+| Open Kaapi at login | Off | |
+| Show in Dock (macOS) | On | Kaapi always stays in the menu bar. Takes effect when Kaapi restarts. |
+
+## History
+
+Every dictation, newest first, kept for 7 days by default (**Keep** menu: 1, 7 or 30 days, or forever). Search it, open one to **Copy**, **Edit** (the first version is kept underneath) or **Delete**, or **Clear all history**. Deleting asks first.
+
+## Vocabulary
+
+One row per term: **Spell as** (how it should be written) and **Misheard as** (ways it comes out wrong, separated by commas). Kaapi biases recognition toward the terms while it listens, then replaces any whole-word mishearing with the term. Changes save when you stop typing.
+
+## Languages
+
+Kannada, Telugu, Tamil, Malayalam, Hindi, Marathi, Urdu and English come with Kaapi. Other languages download once (about 30 to 37 MB) and can be removed again to free space. Click a language to dictate in it.
 
 # Shortcut modes
 
 | Mode | Start | Stop | Good for |
 |---|---|---|---|
-| **Tap to toggle, or hold to talk** (default) | Press | Release if you held it for more than 0.45 s, otherwise press again | Most people |
-| **Tap to start, tap to stop** | Press | Press again | Long dictation, accessibility |
-| **Hold to talk** | Press | Release | Short bursts, walkie-talkie style |
+| **Hold, double-tap to lock** (default, as in Hex) | Hold, or double-tap for hands-free | Let go; or after a double-tap, press once more | Most people |
+| **Tap to start and stop** | Press | Press again | Long dictation, accessibility |
+| **Hold only** | Press | Release | Short bursts, walkie-talkie style |
+
+In every mode **Esc** throws the recording away. With a modifier on its own as the shortcut, pressing another key while holding it (⌥E types é) also throws it away: you were typing, not dictating. A single quick tap does nothing.
 
 ```mermaid
 flowchart LR
     P[Shortcut pressed] --> R[Recording starts]
-    R --> Q{Released after<br/>more than 0.45 s?}
-    Q -- yes --> S[Stop and type<br/>hold style]
-    Q -- no --> W[Keep recording until<br/>the next press<br/>tap style]
+    R --> Q{Released after<br/>more than 0.3 s?}
+    Q -- yes --> S[Stop and type]
+    Q -- no --> T{Pressed again<br/>within 0.4 s?}
+    T -- yes --> L[Hands-free: keep recording<br/>until the next press]
+    T -- no --> X[Nothing happens]
 ```
 
 # Tray and menu bar

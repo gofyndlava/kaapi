@@ -33,12 +33,12 @@ pub struct Capture {
 
 impl Capture {
     /// Start both tracks. Fails only if the microphone can't be opened.
-    pub fn start(on_audio: AudioFn) -> Result<Capture, String> {
+    pub fn start(mic: crate::recorder::MicChoice, on_audio: AudioFn) -> Result<Capture, String> {
         let stop = Arc::new(AtomicBool::new(false));
         let mut threads = Vec::new();
 
         // ---- You: microphone ----------------------------------------------------------------------
-        threads.push(cpal_thread(Track::You, false, stop.clone(), on_audio.clone())?);
+        threads.push(cpal_thread(Track::You, false, mic, stop.clone(), on_audio.clone())?);
 
         let mut cap = Capture {
             stop: stop.clone(),
@@ -52,7 +52,7 @@ impl Capture {
 
         // ---- Them: system audio -------------------------------------------------------------------
         #[cfg(target_os = "windows")]
-        match cpal_thread(Track::Them, true, stop.clone(), on_audio.clone()) {
+        match cpal_thread(Track::Them, true, Default::default(), stop.clone(), on_audio.clone()) {
             Ok(t) => cap.threads.push(t),
             Err(e) => cap.them_error = Some(e),
         }
@@ -115,12 +115,12 @@ impl Chunker {
 
 /// Opens a cpal stream on its own thread (streams aren't `Send` everywhere) and keeps it alive until `stop`.
 /// `loopback` captures the default *output* device (WASAPI loopback on Windows).
-fn cpal_thread(track: Track, loopback: bool, stop: Arc<AtomicBool>, on_audio: AudioFn) -> Result<std::thread::JoinHandle<()>, String> {
+fn cpal_thread(track: Track, loopback: bool, mic: crate::recorder::MicChoice, stop: Arc<AtomicBool>, on_audio: AudioFn) -> Result<std::thread::JoinHandle<()>, String> {
     let (ready_tx, ready_rx) = mpsc::channel::<Result<(), String>>();
     let handle = std::thread::Builder::new()
         .name(format!("kaapi-meeting-{}", track.label().to_lowercase()))
         .spawn(move || {
-            let stream = match open_cpal(track, loopback, on_audio) {
+            let stream = match open_cpal(track, loopback, &mic, on_audio) {
                 Ok(s) => s,
                 Err(e) => {
                     let _ = ready_tx.send(Err(e));
@@ -138,14 +138,14 @@ fn cpal_thread(track: Track, loopback: bool, stop: Arc<AtomicBool>, on_audio: Au
     Ok(handle)
 }
 
-fn open_cpal(track: Track, loopback: bool, on_audio: AudioFn) -> Result<cpal::Stream, String> {
+fn open_cpal(track: Track, loopback: bool, mic: &crate::recorder::MicChoice, on_audio: AudioFn) -> Result<cpal::Stream, String> {
     let host = cpal::default_host();
     let (device, supported) = if loopback {
         let d = host.default_output_device().ok_or("No speakers or headphones found")?;
         let c = d.default_output_config().map_err(|e| format!("Cannot read output settings: {e}"))?;
         (d, c)
     } else {
-        let d = host.default_input_device().ok_or("No microphone found")?;
+        let d = crate::recorder::pick_input(&host, mic).ok_or("No microphone found")?;
         let c = d.default_input_config().map_err(|e| format!("Cannot read microphone settings: {e}"))?;
         (d, c)
     };

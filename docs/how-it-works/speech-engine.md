@@ -63,7 +63,7 @@ Kaapi is meant to sit in the menu bar all day without being noticed.
 `ModelStore` looks in this order and stops at the first hit:
 
 1. Kaapi's data folder (`…/app.kaapi.voice/models`): packs you downloaded before.
-2. The app's bundled resources: `ta-te-kn-ml` ships inside every installer.
+2. The app's bundled resources: `ta-te-kn-ml` (Kannada, Telugu, Tamil, Malayalam), `hi-mr-ur` (Hindi, Marathi, Urdu) and `en-es-it-pt` (English) ship inside every installer.
 3. `KAAPI_MODELS_DIR` if set: handy for development.
 4. Download from Hugging Face (only when the user clicks **Download**).
 

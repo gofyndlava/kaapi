@@ -4,6 +4,33 @@ Everything that changes for people using Kaapi, newest first. Format: [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+- **Kaapi notices calls, like Hex.** When Zoom, Teams, a Slack huddle, Google Meet (in any browser) or another call starts using the microphone, a card offers to record it; the recording stops and saves when the call ends. Choose *Ask me*, *Record automatically* or *Do nothing*, and *Never for this app*. macOS 14.2+ and Linux (PipeWire); Windows later.
+- English and Hindi, which come with the installer, are ready the first time you pick them (unpacked locally, no download).
+- `scripts/doctor-macos.sh`: a report of signing, installed copies and permissions; `--reset` clears stale permission entries.
+
+### Fixed
+- macOS 27.3: Kaapi asks for, and checks, the separate keystroke permission (System & App Protection Override) that the shortcut and pasting need, and Input Monitoring; each missing switch is listed on its own. Local builds are always signed with the same identity, so permissions survive rebuilds.
+- **A new settings window, laid out like Hex.** A sidebar with General, History, Meetings, Vocabulary, Languages, Shortcuts and About; search every setting with ⌘K (Ctrl+K); light and dark; a first-run tour (language, permissions, a practice dictation).
+- **History you can manage.** Search, open a dictation, copy it, edit it (the first version is kept), delete it, or clear all. Choose how long dictations are kept (1, 7 or 30 days, or forever; 7 days by default, as in Hex).
+- **Vocabulary.** Names and terms Kaapi should spell your way, with the ways they get misheard. Kaapi biases recognition toward them (tinyasr's context biasing) and fixes the mishearings. Saved as you type.
+- **Paste last dictation** with ⌥⇧V (Ctrl+Alt+V on Windows and Linux), changeable, and from the menu bar.
+- **Dictation sounds** when recording starts and stops, with three sets and a volume.
+- **Microphone choice**, and *Use the computer's microphone instead of Bluetooth* so AirPods don't drop to call quality.
+- **Recording indicator** at the top or bottom of the screen, or off. **Show in Dock** on macOS.
+- **Meetings**: search, rename (double-click the title), two-step delete, a live entry while recording, settings on their own page.
+- **Languages**: download, choose and remove language packs in one place.
+- **English and Hindi (with Marathi and Urdu) now come with the installer**, alongside Kannada, Telugu, Tamil and Malayalam.
+
+### Changed
+- **Shortcuts work like Hex.** Hold **⌥ Option** on a Mac (**Ctrl+Space** on Windows and Linux), speak, let go. Double-tap to keep recording hands-free and press once more to finish. **Esc** throws a recording away. A single quick tap does nothing, and typing ⌥E while holding Option is treated as typing, not dictation. If you never changed the old Ctrl+Shift+Space, Kaapi switches you to the new default once.
+- Any shortcut can be recorded, including a modifier on its own (⌥, Right ⌥, fn, Right ⌘): press **Change…** and press the keys. It uses a real keyboard listener (handy-keys, from Handy) instead of the system's global-shortcut API, which cannot see modifiers on their own. On macOS it uses the Accessibility permission Kaapi already asks for.
+- Linux: the .deb and .rpm install a udev rule so the shortcut works on Wayland as well as X11.
+
+### Fixed
+- **Text not appearing after dictation.** Transcription often finishes before you let go of the shortcut; Kaapi pressed ⌘V while your Ctrl / Shift / Option were still down, which apps don't treat as paste. It now waits for them to be released, holds ⌘ a little longer, and finds the paste key in your current keyboard layout (from Handy).
+- Stray `'.` at the end of some sentences (`ಇದು.'.` → `ಇದು.`).
+
 ## [0.2.0] - 2026-12-28
 
 First public release.

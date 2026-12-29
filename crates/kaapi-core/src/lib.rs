@@ -5,18 +5,24 @@
 //! * [`asr`]     — loading a pack and turning audio into text (tinyasr)
 //! * [`audio`]   — downmix + resample microphone audio to the 16 kHz mono tinyasr expects
 //! * [`store`]   — settings and dictation history (JSON files)
-//! * [`hotkey`]  — tap / hold / toggle decision logic, identical on every platform
+//! * [`hotkey`]  — hold / double-tap / toggle decision logic, identical on every platform (behaves like Hex)
+//! * [`shortcut`] — the shortcut itself: matching key events, recording a new one (on handy-keys)
+//! * [`calls`]   — notice calls starting and ending (Zoom, Teams, Slack huddles, Meet …) from who holds the mic
 //! * [`meeting`] — two-track meeting transcripts: segmenting, Markdown / SRT / VTT, storage and retention
+//! * [`vocabulary`] — names and terms to spell your way (biases recognition, fixes mishearings)
 //! * [`mem`]     — hand freed memory back to the OS after a transcription
 
 pub mod asr;
+pub mod calls;
 pub mod audio;
 pub mod hotkey;
 pub mod lang;
 pub mod meeting;
 pub mod mem;
 pub mod models;
+pub mod shortcut;
 pub mod store;
+pub mod vocabulary;
 
 pub use asr::{Engine, Transcript};
 pub use lang::{Language, LANGUAGES};

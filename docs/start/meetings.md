@@ -36,6 +36,21 @@ flowchart LR
 3. **On Linux**, call audio comes from PipeWire or PulseAudio through `parec`. Most desktops have it; if not, install `pulseaudio-utils`.
 4. **Use headphones if you can.** Otherwise your microphone also picks up the other side, and their words may appear twice.
 
+# Kaapi notices your calls
+
+Like Hex, Kaapi watches which apps are using the microphone (only the list of apps, never their audio). When a call starts, a small card appears in the top-right corner: **Slack huddle · Record it in Kannada?** with **Record** and **Not now**.
+
+| Service | How it is noticed | Offered after |
+|---|---|---|
+| Zoom, Microsoft Teams, FaceTime, Webex, Discord, Tuple, RingCentral, Dialpad, GoTo, Chime | the app uses the microphone | 2 s |
+| Slack huddles, WhatsApp, Telegram, Signal, Google Chat, Gather | the app uses the microphone (they also record voice clips, so it waits longer) | 20 s |
+| Google Meet, Teams, Zoom or any call in Chrome, Safari, Edge, Firefox, Brave, Arc… | the browser uses the microphone | 20 s |
+
+- **Meetings › Settings › When Kaapi notices a call**: *Ask me* (default), *Record automatically*, or *Do nothing*.
+- **Stop when the call ends** (on): the recording is saved a few seconds after the call app lets go of the microphone. Muting for a moment doesn't end it.
+- **Never for this app** on the card stops offers for that app; **Offer for all again** in settings undoes it.
+- Works on macOS 14.2 and later, and on Linux with PipeWire. On Windows, start recordings from Meetings or the tray for now.
+
 # Record
 
 1. Open Kaapi → **Meetings** tab, or use the tray menu → **Start / stop meeting**.

@@ -1,0 +1,5 @@
+# Lets the person logged in at this computer (not other users, not SSH sessions) read the keyboard, so Kaapi's
+# shortcut works on X11 and Wayland alike, and use /dev/uinput so the shortcut doesn't also type into apps.
+# systemd-logind grants this through device ACLs ("uaccess"). Must sort before 73-seat-late.rules.
+KERNEL=="uinput", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", TAG+="uaccess"

@@ -59,6 +59,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn english_and_hindi_ship_with_the_south_indian_pack() {
+        for code in ["kn", "te", "ta", "ml", "hi", "en"] {
+            assert!(is_bundled(find(code).unwrap().pack), "{code}");
+        }
+        assert!(!is_bundled(find("bn").unwrap().pack));
+    }
+
+    #[test]
     fn south_indian_first_and_findable() {
         assert_eq!(default_language().code, "kn");
         assert_eq!(find("TE").unwrap().name, "Telugu");
@@ -79,6 +87,14 @@ mod tests {
 }
 
 /// Approximate download size of a pack in MB (for the UI; the real size comes from the download).
+/// Packs every installer ships, so these languages work offline from the first launch: Kannada, Telugu, Tamil,
+/// Malayalam, Hindi (with Marathi and Urdu) and English. Must match `scripts/fetch-models.sh`.
+pub const BUNDLED_PACKS: &[&str] = &["ta-te-kn-ml", "hi-mr-ur", "en-es-it-pt"];
+
+pub fn is_bundled(pack: &str) -> bool {
+    BUNDLED_PACKS.contains(&pack)
+}
+
 pub fn pack_size_mb(pack: &str) -> u32 {
     match pack {
         "ta-te-kn-ml" => 37,

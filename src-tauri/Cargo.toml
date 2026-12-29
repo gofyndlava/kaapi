@@ -29,8 +29,12 @@ serde_json = "1"
 log = "0.4"
 cpal = "0.15"
 enigo = "0.6"
+# Global shortcut listener: modifier-only shortcuts ("hold Option"), press + release, key recording. MIT, from Handy.
+handy-keys = "0.3.6"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-plugin-macos-permissions = "2"
+# Keep the shortcut listener responsive while Kaapi sits in the menu bar (App Nap opt-out, as in Hex).
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString", "NSObject"] }
 # Meetings: hear the other side of a call (system audio) on macOS 13+.
 screencapturekit = "12"

@@ -245,7 +245,7 @@ section.block { padding-top: var(--s-900); }
         <span class="bolt"></span><span class="bolt"></span>
         <div class="scripts"><span lang="kn">ಕಾಫಿ</span><span lang="te">కాఫీ</span><span lang="ta">காபி</span></div>
         <span class="roman">KAAPI</span>
-        <div class="height">Works offline<br>Model size 37 MB</div>
+        <div class="height">Works offline<br>No account</div>
       </div>
       <div class="posts" aria-hidden="true"><i></i><i></i></div>
       <div class="ground"></div>
@@ -281,7 +281,7 @@ section.block { padding-top: var(--s-900); }
       <h2 class="heading-3" id="how-h">How it works</h2>
       <ol class="steps">
         <li><div><b>Pick your language</b><span>Choose it once in Kaapi. Switch any time from the menu bar or tray icon.</span></div></li>
-        <li><div><b>Hold the shortcut and talk</b><span>Press <span class="kbd">Ctrl</span> <span class="kbd">Shift</span> <span class="kbd">Space</span> and speak normally. A small bar shows it's listening.</span></div></li>
+        <li><div><b>Hold the shortcut and talk</b><span>Hold <span class="kbd">⌥ Option</span> on a Mac, or <span class="kbd">Ctrl</span> <span class="kbd">Space</span> on Windows and Linux, and speak normally. Double-tap it to keep recording hands-free. A small bar shows it's listening.</span></div></li>
         <li><div><b>Let go</b><span>The words are pasted where your cursor is, and your clipboard goes back to what it was.</span></div></li>
       </ol>
 
@@ -303,7 +303,7 @@ section.block { padding-top: var(--s-900); }
             <div class="pill" id="pill" aria-hidden="true"><span class="lv" id="lv"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="pillText">Listening</span></div>
           </div>
           <div class="keys">
-            <button class="chord" id="chord" type="button" aria-label="Hold to dictate a sample sentence"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd class="space">Space</kbd></button>
+            <button class="chord" id="chord" type="button" aria-label="Hold to dictate a sample sentence"><kbd data-mac>⌥ Option</kbd><kbd data-pc>Ctrl</kbd><kbd class="space" data-pc>Space</kbd></button>
             <p class="caption-2 muted">Hold, then let go. This page plays sample sentences. The app listens to your microphone.</p>
           </div>
         </div>
@@ -402,15 +402,15 @@ section.block { padding-top: var(--s-900); }
       <li><b lang="te">తెలుగు</b><span class="muted">Telugu</span></li>
       <li><b lang="ta">தமிழ்</b><span class="muted">Tamil</span></li>
       <li><b lang="ml">മലയാളം</b><span class="muted">Malayalam</span></li>
-      <li class="later"><b lang="hi">हिन्दी</b><span class="muted">Hindi</span></li>
-      <li class="later"><b lang="mr">मराठी</b><span class="muted">Marathi</span></li>
+      <li><b lang="hi">हिन्दी</b><span class="muted">Hindi</span></li>
+      <li><b lang="mr">मराठी</b><span class="muted">Marathi</span></li>
+      <li><b lang="ur" dir="rtl">اردو</b><span class="muted">Urdu</span></li>
+      <li><b>English</b><span class="muted">English</span></li>
       <li class="later"><b lang="bn">বাংলা</b><span class="muted">Bengali</span></li>
       <li class="later"><b lang="gu">ગુજરાતી</b><span class="muted">Gujarati</span></li>
       <li class="later"><b lang="pa">ਪੰਜਾਬੀ</b><span class="muted">Punjabi</span></li>
       <li class="later"><b lang="or">ଓଡ଼ିଆ</b><span class="muted">Odia</span></li>
       <li class="later"><b lang="as">অসমীয়া</b><span class="muted">Assamese</span></li>
-      <li class="later"><b lang="ur" dir="rtl">اردو</b><span class="muted">Urdu</span></li>
-      <li class="later"><b>English</b><span class="muted">English</span></li>
     </ul>
     <div class="legend caption-2 muted"><span><i></i>Included in the download</span><span><i class="thin"></i>Added from inside the app, about 30 MB each, once</span></div>
   </section>
@@ -434,7 +434,7 @@ section.block { padding-top: var(--s-900); }
       <details><summary>Is it really free?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
         <div class="a"><p>Yes. Kaapi is open source under the GNU GPL v3. There is no paid version, no trial and no account.</p></div></details>
       <details><summary>Does it need the internet?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <div class="a"><p>Only to download it. Kannada, Telugu, Tamil and Malayalam are included in the installer. Other languages download once from inside the app, then they work offline too.</p></div></details>
+        <div class="a"><p>Only to download it. Kannada, Telugu, Tamil, Malayalam, Hindi, Marathi, Urdu and English are included in the installer. Other languages download once from inside the app, then they work offline too.</p></div></details>
       <details><summary>How accurate is it?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
         <div class="a"><p>Clear speech in a quiet room comes out well. Names, English words and noisy rooms are where mistakes happen, so read it over before you send something important.</p></div></details>
       <details><summary>Can I mix English words into my Kannada, Telugu or Tamil?<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
@@ -552,8 +552,20 @@ chord.addEventListener("pointerup", release);
 chord.addEventListener("pointercancel", release);
 chord.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
 chord.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); release(); } });
-document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.code === "Space" && !e.repeat) { e.preventDefault(); start(); } });
-document.addEventListener("keyup", e => { if (state === "listening" && document.activeElement !== chord && (e.code === "Space" || e.key === "Control" || e.key === "Shift")) release(); });
+// the real default shortcut works here too: hold Option on a Mac, Ctrl+Space elsewhere (as in Hex)
+const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent) && !/iPhone|iPad/i.test(navigator.userAgent);
+document.querySelectorAll(IS_MAC ? "#chord [data-pc]" : "#chord [data-mac]").forEach(k => k.remove());
+let altAlone = false;
+document.addEventListener("keydown", e => {
+  if (e.repeat) return;
+  if (IS_MAC && e.key === "Alt" && !e.metaKey && !e.ctrlKey && !e.shiftKey) { altAlone = true; start(); return; }
+  if (IS_MAC && altAlone && e.key !== "Alt") { altAlone = false; release(); return; } // Option+E: typing, not dictating
+  if (!IS_MAC && e.ctrlKey && e.code === "Space") { e.preventDefault(); start(); }
+});
+document.addEventListener("keyup", e => {
+  if (state !== "listening" || document.activeElement === chord) return;
+  if (IS_MAC ? e.key === "Alt" : (e.code === "Space" || e.key === "Control")) { altAlone = false; release(); }
+});
 
 /* ---------- meetings demo: a short standup, You and Them, typed as it would be transcribed ---------- */
 const MEET = {

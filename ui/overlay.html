@@ -40,6 +40,31 @@
     if (kind === 'listening') setLevel(0.12);
   });
   listen('level', (e) => { if (kind === 'listening') setLevel(e.payload); });
+
+  // ---- dictation sounds (Hex: General › Sounds). Synthesized, so Kaapi ships no audio files. ----
+  let ac = null;
+  function tone(t0, freq, dur, vol, type = 'sine', toFreq = null) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if (toFreq) o.frequency.exponentialRampToValueAtTime(toFreq, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  const SETS = {
+    // two soft notes, rising to start and falling to stop
+    soft:  { start: (t, v) => { tone(t, 660, .09, v); tone(t + .07, 880, .12, v); },
+             stop:  (t, v) => { tone(t, 880, .09, v); tone(t + .07, 660, .12, v); },
+             cancel:(t, v) => { tone(t, 440, .14, v * .8); } },
+    click: { start: (t, v) => tone(t, 2200, .025, v, 'square'), stop: (t, v) => tone(t, 1600, .025, v, 'square'), cancel: (t, v) => tone(t, 900, .04, v, 'square') },
+    pop:   { start: (t, v) => tone(t, 400, .08, v, 'sine', 900), stop: (t, v) => tone(t, 900, .08, v, 'sine', 400), cancel: (t, v) => tone(t, 300, .1, v, 'triangle', 200) },
+  };
+  listen('sound', (e) => {
+    const { kind: k, set, volume } = e.payload || {};
+    const s = SETS[set]; if (!s || !s[k] || !(volume > 0)) return;
+    try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume(); s[k](ac.currentTime + 0.01, 0.35 * volume); } catch (_) {}
+  });
 </script>
 </body>
 </html>
