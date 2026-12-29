@@ -1,7 +1,7 @@
 ---
 type: Playbook
 title: Releasing a new version
-description: From version bump to published installers and an updated website. Releases publish themselves once all installers build.
+description: From version bump to published installers and an updated website. Build into a draft, test those exact files, then publish them.
 tags: [release, maintainers]
 status: stable
 x-kaapi-audience: maintainers
@@ -19,10 +19,10 @@ flowchart TD
     RW --> MA[macOS universal .dmg]
     RW --> WI[Windows .exe + .msi]
     RW --> LI[Linux .AppImage .deb .rpm]
-    MA & WI & LI --> DR[Draft release]
-    DR --> CHK{All installers<br/>attached?}
-    CHK -- yes --> PUB[publish job makes it public]
-    CHK -- no --> FIX[Stays a draft · re-run]
+    MA & WI & LI --> DR[Draft release<br/>only maintainers see it]
+    DR --> TEST[Download from the draft<br/>and test on real machines]
+    TEST -- works --> PUB[Actions → publish → Run workflow<br/>same files go public]
+    TEST -- broken --> FIX[Fix on main, move the tag,<br/>build again]
     PUB --> SITE[Website download buttons<br/>pick it up automatically]
 ```
 
@@ -32,9 +32,10 @@ flowchart TD
 2. **Changelog.** Move items from *Unreleased* into a new `## [X.Y.Z] - YYYY-MM-DD` section in `CHANGELOG.md`.
 3. **Green main.** All CI jobs pass.
 4. **Tag and push.** `git tag vX.Y.Z && git push origin vX.Y.Z`
-5. **Wait.** About 20 to 40 minutes for the three builds. When all succeed, the `publish` job checks that the dmg, exe, msi, AppImage, deb and rpm are attached and publishes the release as *Latest*.
-6. **Check the website.** The download section shows the new version within a minute.
-7. **Manual check** (below) on at least one Mac and one Windows machine. If something is badly wrong, mark the release as a pre-release or draft again on GitHub while you fix it.
+5. **Wait for the draft.** About 30 to 50 minutes for the three builds (the Mac one is slowest). The draft appears under Releases, visible only to maintainers.
+6. **Test the draft's files** (below) on at least one Mac and one Windows machine. Download the installers from the draft itself, not a local build, so you test exactly what people will get.
+7. **Publish.** Actions → **publish** → Run workflow → the tag. It checks that the dmg, exe, msi, AppImage, deb and rpm are all attached, then makes the draft public as *Latest*. Nothing is rebuilt.
+8. **Check the website.** The download section shows the new version within a minute.
 
 # Manual check
 

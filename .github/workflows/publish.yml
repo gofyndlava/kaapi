@@ -1,0 +1,29 @@
+name: publish
+# Step 2 of 2. After testing the installers in the draft release (see release.yml), make that draft public.
+# The files are not rebuilt: what you tested is what people download.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag of the tested draft release, e.g. v0.2.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check every installer is attached
+        run: |
+          names=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
+          echo "$names"
+          for pattern in '_universal\.dmg$' '_x64-setup\.exe$' '\.msi$' '\.AppImage$' '\.deb$' '\.rpm$'; do
+            echo "$names" | grep -Eq "$pattern" || { echo "::error::missing installer matching $pattern"; exit 1; }
+          done
+      - name: Publish the release
+        run: gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest

@@ -22,7 +22,7 @@ First public release.
 - The settings window is created when you open it and freed when you close it.
 - macOS 13 Ventura or newer is now required (call audio uses ScreenCaptureKit).
 - One Mac download for both Apple chip and Intel (`Kaapi_0.2.0_universal.dmg`) instead of two.
-- Releases are published automatically once every installer has built.
+- Releases are built into a draft first and published only after the installers have been tested.
 
 ## [0.1.0] - 2026-12-28
 

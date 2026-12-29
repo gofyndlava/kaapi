@@ -51,7 +51,7 @@ sequenceDiagram
     R-->>D: mono PCM, 16 kHz
     D-->>U: overlay "Transcribing…"
     D->>E: transcribe(pcm, kn)
-    Note over E: ~0.2 s for 5 s of speech;<br/>model freed after 2 min idle
+    Note over E: ~0.2 s for 5 s of speech,<br/>model freed after 2 min idle
     E-->>D: "ನಾಳೆ ಬೆಳಿಗ್ಗೆ ..."
     D->>D: save to history
     D->>P: paste(text)
